@@ -4,6 +4,7 @@ Une appli web pour développer ses pellicules noir et blanc à la maison, bain p
 
 - **Prépa** : cuve, film, révélateur, température, et les millilitres à mélanger
 - **Chrono** : une couleur par bain, une cuve en 3D qui montre le geste, des bips et une voix
+- **Scan** : photo du négatif, cadre, redressement et inversion, sans rien envoyer
 - **Carnet** : développements, recettes, âge des flacons
 - **SOS** : test du fixateur et lecture d'un négatif raté
 
@@ -31,6 +32,7 @@ Puis ouvre `http://localhost:8000`.
 | `index.html` | page de présentation |
 | `app.html` | l'appli |
 | `tank3d.js` | la cuve en 3D |
+| `scan.js` | l'onglet Scan |
 | `three.min.js` | Three.js r160, licence MIT |
 | `sw.js`, `manifest.webmanifest`, `icon*` | installation et mode hors ligne |
 
