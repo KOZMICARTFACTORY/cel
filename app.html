@@ -16,20 +16,24 @@
 .col{--dev:#ff5fa2;--stop:#ffd21f;--fix:#54c4ff;--rinse:#a9efe0;--wet:#c9b6ff}
 .nb .onlyC,.col .onlyN{display:none!important}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+html{height:100%;overflow:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;margin:0;grid-template-columns:minmax(0,1fr);color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 h1,h2,h3,.u{font-family:Unbounded,"Arial Black",sans-serif;font-weight:700;line-height:1.1;margin:0;letter-spacing:-.02em}
 h1{font-size:clamp(30px,8.4vw,44px)}h2{font-size:22px;margin:38px 0 14px}h3{font-size:16px}
 p{margin:0 0 10px;max-width:64ch}
 label{display:block;font-weight:700;font-size:15px;margin-bottom:5px}
 input,select,button,textarea{font:inherit;font-size:16px;color:var(--ink);min-height:48px;border-radius:14px;width:100%}
 input,select,textarea{border:2px solid var(--line);background:#fff;padding:9px 12px}
+input,select,textarea{min-width:0;max-width:100%}
+/* iPhone : un champ de date garde sa largeur d'origine et déborde, sauf sans son habillage */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;height:48px;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+@supports(-webkit-touch-callout:none){input[type=date].vide::before{content:"Choisir";color:#666}}
 button{border:2px solid var(--line);background:transparent;font-weight:700;cursor:pointer;padding:9px 14px}
 button.k{background:var(--ink);color:#fff}
 button:disabled,fieldset:disabled{opacity:.45}fieldset{border:0;margin:0;padding:0}
 :focus-visible{outline:3px solid #2456ff;outline-offset:2px}
 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.v{overflow-y:auto;height:100%}.in{max-width:720px;margin:auto;padding:22px 18px 40px}
+.v{overflow:hidden auto;overscroll-behavior:contain;height:100%}.in{max-width:720px;margin:auto;padding:22px 18px 40px}
 .s{font-size:15px;color:#4a4a4a}
 [hidden]{display:none!important}
 button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .25s}button:active{transform:scale(.95)}
@@ -184,7 +188,7 @@ textarea{min-height:90px;display:block;margin-bottom:12px}
 <div id="fl"><div style="background:var(--dev)"><b id="dT">Révélateur</b><span class="u" id="dN"></span><span id="dS"></span></div><div style="background:var(--fix)"><b id="fT">Fixateur dilué</b><span class="u" id="fN"></span><span id="fS"></span></div></div>
 <div class="g" style="margin-top:14px"><div><label for="dOpen" id="dL">Révélateur ouvert le</label><input id="dOpen" type="date"></div><div class="onlyN"><label for="fMix">Fixateur dilué le</label><input id="fMix" type="date"></div></div>
 <p class="s" id="flN">Changer une date remet le compteur du flacon à zéro. Le compte du révélateur part d’un flacon neuf de 500 ml.</p>
-<div id="bak" hidden><h2>Sauvegarde</h2><p class="s">Le carnet reste dans ce navigateur. Exporte-le de temps en temps, surtout si l’appli n’est pas sur ton écran d’accueil.</p><div class="g"><button id="exp">Exporter</button><div><label for="imp">Importer</label><input id="imp" type="file" accept=".json,application/json"></div></div></div>
+<style>.imp{position:relative;display:grid;place-items:center;margin:0;min-height:48px;border:2px solid var(--line);border-radius:14px;font-size:16px;overflow:hidden}.imp input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.imp:focus-within{outline:3px solid #2456ff;outline-offset:2px}</style><div id="bak" hidden><h2>Sauvegarde</h2><p class="s">Le carnet reste dans ce navigateur. Exporte-le de temps en temps, surtout si l’appli n’est pas sur ton écran d’accueil.</p><div class="g"><button id="exp">Exporter</button><label class="imp">Importer<input id="imp" type="file" accept=".json,application/json"></label></div></div>
 </div></section>
 
 <style>
@@ -516,8 +520,8 @@ let db=null,B=null;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const day=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)},age=s=>Math.max(0,Math.round((day(today())-day(s))/864e5));
 const tell=t=>$('msg').textContent=t;
-const bottles=()=>{const b=B||{};for(const[k,v]of[['dOpen',col()?b.kit:b.dev],['fMix',b.fix]])if(document.activeElement!==$(k))$(k).value=v||'';
-$('dT').textContent=col()?'Kit C-41':'Révélateur';$('fT').textContent=col()?'Films passés':'Fixateur dilué';$('dL').textContent=col()?'Kit préparé le':'Révélateur ouvert le';$('flN').textContent=col()?'Changer la date remet le compte de films à zéro.':'Changer une date remet le compteur du flacon à zéro. Le compte du révélateur part d’un flacon neuf de 500 ml.';
+const bottles=()=>{const b=B||{};for(const[k,v]of[['dOpen',col()?b.kit:b.dev],['fMix',b.fix]]){if(document.activeElement!==$(k))$(k).value=v||'';$(k).classList.toggle('vide',!$(k).value)}
+for(const k of['dOpen','fMix'])$(k).oninput=()=>$(k).classList.toggle('vide',!$(k).value);$('dT').textContent=col()?'Kit C-41':'Révélateur';$('fT').textContent=col()?'Films passés':'Fixateur dilué';$('dL').textContent=col()?'Kit préparé le':'Révélateur ouvert le';$('flN').textContent=col()?'Changer la date remet le compte de films à zéro.':'Changer une date remet le compteur du flacon à zéro. Le compte du révélateur part d’un flacon neuf de 500 ml.';
  if(col()){const v=kit().vie;$('dN').textContent=b.kit?age(b.kit)+' j':'–';$('dS').textContent=!b.kit?'Note la date de préparation.':!v?'Durée de vie : suis la notice.':age(b.kit)>v?'Plus de 6 semaines : le révélateur n’est plus sûr.':'Révélateur : 6 semaines au plus, flacon plein et fermé.';$('fN').textContent=S.kit==='kodak'?'–':String(S.cn);$('fS').textContent=S.kit==='kodak'?'Bains à usage unique.':`Sur ${kcap()} au plus.`;return}
  const left=Math.max(0,500-(b.ml||0)),each=S.vol/(dilOf()+1);
  $('dN').textContent=b.dev?age(b.dev)+' j':'–';$('dS').textContent=!b.dev?'Note la date d’ouverture.':S.devp.startsWith('ilfosol')&&age(b.dev)>120?'Plus de 4 mois : teste-le ou remplace-le.':dilOf()?`Encore environ ${Math.floor(left/each)} cuves.`:'Révélateur prêt à l’emploi : suis sa notice.';
