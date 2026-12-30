@@ -30,12 +30,20 @@ button:disabled,fieldset:disabled{opacity:.45}fieldset{border:0;margin:0;padding
 .v{overflow-y:auto;height:100%}.in{max-width:720px;margin:auto;padding:22px 18px 40px}
 .s{font-size:15px;color:#4a4a4a}
 [hidden]{display:none!important}
+button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .25s}button:active{transform:scale(.95)}
+.al{color:#111;font-weight:700;background:var(--stop);padding:10px 12px;border-radius:12px}
+@keyframes up{from{opacity:0;transform:translateY(26px)}}@keyframes pop{0%{transform:scale(.72)}60%{transform:scale(1.07)}}@keyframes flood{0%{visibility:visible;transform:translateY(112%)}45%,55%{transform:translateY(0)}100%{visibility:visible;transform:translateY(-112%)}}
+.in>*,#sos>li{animation:up .55s cubic-bezier(.2,.9,.25,1) backwards;animation-delay:calc(var(--n,0)*45ms + .16s)}
+#wipe{position:fixed;inset:0;z-index:20;pointer-events:none;visibility:hidden;background:var(--c);display:grid;place-items:center}
+#wipe.go{animation:flood .72s cubic-bezier(.7,0,.25,1)}#wipe.intro{animation:flood 1.5s cubic-bezier(.75,0,.2,1)}
+#wipe::before,#wipe::after{content:"";position:absolute;left:-20%;width:140%;height:90px;background:var(--c);border-radius:50%}#wipe::before{top:-44px}#wipe::after{bottom:-44px}
+#wipe svg{width:112px;opacity:0;position:relative;z-index:1}#wipe.intro svg{animation:pop .6s .32s both;opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:2px solid var(--line)}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;border-bottom:2px solid var(--line)}
 #logo{display:flex;align-items:baseline;gap:3px;font:700 41px/.95 Unbounded,"Arial Black",sans-serif;letter-spacing:-.05em}
 #logo svg{width:27px;height:27px;overflow:visible}
 header button{width:auto;min-height:44px;font-size:14px;border-radius:99px}
@@ -49,13 +57,13 @@ header button{width:auto;min-height:44px;font-size:14px;border-radius:99px}
 <style>
 #tanks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
 #tanks button{padding:10px 6px;border-radius:20px;font-size:14px;line-height:1.2;display:grid;justify-items:center;align-content:space-between;gap:8px}
-#tanks svg{height:86px;width:100%}#tanks [aria-pressed=true]{background:var(--stop)}
-#mix{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#tanks svg{height:86px;width:100%}#tanks [aria-pressed=true]{background:var(--stop)}#tanks [aria-pressed=true] svg{animation:tip .7s cubic-bezier(.4,0,.2,1)}@keyframes tip{35%{transform:rotate(-16deg)}70%{transform:rotate(10deg)}}
+#mix{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 #mix li{border:2px solid var(--line);border-radius:6px 6px 26px 26px;height:236px;position:relative;overflow:hidden;padding:12px 8px;text-align:center}
-#mix i{position:absolute;inset:auto 0 0;border-top:2px solid var(--line)}#mix div{position:relative}
+#mix i{position:absolute;inset:auto 0 0;border-top:2px solid var(--line);transition:height .8s cubic-bezier(.3,1.35,.5,1)}#mix div{position:relative}
 #mix .u{font-size:clamp(19px,5.600vw,28px);display:block;margin-top:8px}#mix span{font-size:14px;display:block;line-height:1.3}
 #chk{list-style:none;padding:0;margin:0}#chk label{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:500;font-size:16px;margin:0;border-bottom:1px solid #ccc}
-#chk input{appearance:none;flex:none;width:26px;min-height:26px;height:26px;border-radius:50%;padding:0}#chk input:checked{background:var(--dev)}
+#chk input{appearance:none;flex:none;width:26px;min-height:26px;height:26px;border-radius:50%;padding:0}#chk input{transition:background .2s}#chk input:checked{background:var(--dev);animation:pop .35s}#chk label{transition:opacity .3s}#chk label:has(:checked){opacity:.55}
 #temp{padding:0;border:0;accent-color:var(--ink)}
 </style>
 <section class="v" id="v-prepa"><div class="in">
@@ -69,9 +77,12 @@ header button{width:auto;min-height:44px;font-size:14px;border-radius:99px}
 <h2>Quel film ?</h2>
 <div class="g"><div><label for="mode">Je veux</label><select id="mode"><option value="dev">Développer</option><option value="refix">Refixer un film voilé</option></select></div>
 <div class="d"><label for="film">Pellicule</label><select id="film"></select></div>
-<div class="d"><label for="devp">Révélateur</label><select id="devp"><option value="ilfosol">Ilfosol 3 (1+9)</option><option value="hc">HC-110 (1+31)</option><option value="x">Autre</option></select></div>
-<div class="d"><label for="stop">Arrêt</label><select id="stop"><option value="ilfostop">Ilfostop (1+19)</option><option value="eau">Eau simple</option></select></div>
-<div id="dilBox"><label for="dil">Dilution : 1 +</label><input id="dil" type="number" inputmode="numeric" min="0" max="200"></div>
+<div class="d"><label for="ei">Exposée à</label><select id="ei"></select></div>
+<div class="d"><label for="devp">Révélateur</label><select id="devp"></select></div>
+<div class="d"><label for="stop">Arrêt</label><select id="stop"><option value="ilfostop">Ilfostop (1+19)</option><option value="kodak">Kodak (1+63)</option><option value="eau">Eau simple</option></select></div>
+<div><label for="fixp">Fixateur</label><select id="fixp"><option value="rapid">Rapid Fixer (1+4)</option><option value="hypam">Hypam (1+4)</option><option value="x">Autre</option></select></div>
+<div id="fdilBox"><label for="fdil">Fixateur : 1 +</label><input id="fdil" type="number" inputmode="numeric" min="0" max="50"></div>
+<div id="dilBox"><label for="dil">Révélateur : 1 +</label><input id="dil" type="number" inputmode="numeric" min="0" max="200"></div>
 <div id="nameBox"><label for="name">Nom du film</label><input id="name" maxlength="60" placeholder="Ex. Fomapan 400"></div></div>
 <div class="d">
 <div class="g"><div><label for="mn">Minutes à 20 °C</label><input id="mn" type="number" inputmode="numeric" min="0" max="60"></div><div><label for="sc">Secondes</label><input id="sc" type="number" inputmode="numeric" min="0" max="59"></div></div>
@@ -101,7 +112,7 @@ header button{width:auto;min-height:44px;font-size:14px;border-radius:99px}
 #clock{font:800 clamp(64px,22vw,190px)/1 Unbounded,"Arial Black",sans-serif;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
 #say{font:700 clamp(22px,6.400vw,34px)/1.12 Unbounded,"Arial Black",sans-serif;letter-spacing:-.02em;margin:10px auto;min-height:2.300em;display:grid;place-items:center}
 #sub{margin:0 auto;min-height:3em;font-weight:500}
-#ctl{max-width:560px;width:100%;margin:auto;display:grid;gap:10px}#ctl .g{margin:0}#ctl button:not(.k){background:#fff}#go{min-height:62px;font-size:19px}
+#ctl{max-width:560px;width:100%;margin:auto;display:grid;gap:10px}#ctl .g{margin:0}#ctl button:not(.k){background:#fff}#go{min-height:62px;font-size:19px}#clock.pop,#say.pop{animation:pop .4s}
 </style>
 <section class="v" id="v-chrono" hidden>
 <div id="liq" aria-hidden="true"><svg viewBox="0 0 800 23" preserveAspectRatio="none"><path d="M0 12Q50 -8 100 12T200 12T300 12T400 12T500 12T600 12T700 12T800 12V23H0z"/></svg><div></div></div>
@@ -150,9 +161,10 @@ textarea{min-height:90px;display:block;margin-bottom:12px}
 </div>
 <style>
 nav{border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px max(10px,calc(50vw - 360px));background:#fff}
-nav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;min-height:46px;display:grid;place-items:center;border-radius:99px}nav [aria-current]{background:var(--ink);color:#fff}
+nav{position:relative}nav i{position:absolute;z-index:0;top:7px;bottom:7px;left:0;border-radius:99px;background:var(--ink);transition:transform .45s cubic-bezier(.3,1.35,.5,1),width .3s}nav a{position:relative;z-index:1;transition:color .25s;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;min-height:46px;display:grid;place-items:center;border-radius:99px}nav [aria-current]{color:#fff}
 </style>
-<nav aria-label="Écrans"><a href="#prepa">Prépa</a><a href="#chrono">Chrono</a><a href="#carnet">Carnet</a><a href="#sos">SOS</a></nav>
+<div id="wipe" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M52.5 17.2A25 25 0 1 0 52.5 46.8" fill="none" stroke="#111" stroke-width="11"/><path d="M32 18c5.500 7 9 11.500 9 16a9 9 0 0 1-18 0c0-4.500 3.500-9 9-16z" fill="#ff5436"/><circle cx="57" cy="32" r="4.500" fill="#111"/></svg></div>
+<nav aria-label="Écrans"><i aria-hidden="true"></i><a href="#prepa">Prépa</a><a href="#chrono">Chrono</a><a href="#carnet">Carnet</a><a href="#sos">SOS</a></nav>
 
 <script src="three.min.js"></script>
 <script src="tank3d.js"></script>
@@ -170,12 +182,30 @@ const TANKS=[
 ['pat3','Paterson 3 spires',pat(70,3),[['1 film 35 mm',290,1],['2 films 35 mm',580,2],['3 films 35 mm',870,3],['1 film 120',500,1],['2 films 120',1000,2]],'Se charge dans le noir total ou en manchon. Garde toujours l’axe central et les spires vides au-dessus.'],
 ['jobo','Jobo 1520',pat(58,2),[['2 films 35 mm',485,2],['1 film 35 mm',485,1]],'Volume pour l’agitation par retournement. Se charge dans le noir total.'],
 ['x','Autre cuve',`<svg viewBox="0 0 90 100" aria-hidden="true"><path d="M20 40h50v54H20z" fill="none" ${line} stroke-dasharray="7 6"/><path d="M45 56v22M34 67h22" ${line}/></svg>`,[['1 film',300,1],['2 films',600,2]],'Lis le volume minimum sous la cuve ou dans la notice, puis saisis-le.']];
-const FILMS=[
-['lucky','Lucky SHD 400',450,'Temps publié sur Digitaltruth pour la SHD 400. Pour la « New SHD 400 », c’est un simple point de départ.'],
-['hp5','Ilford HP5+',390,'Temps de ta fiche, à 400 ISO.'],
-['fp4','Ilford FP4+',255,'Temps de ta fiche, à 125 ISO.'],
-['d400','Ilford Delta 400',420,'Temps publié sur Silverlog, à 400 ISO. Ta fiche disait 9 min.'],
-['autre','Autre film',420,'Cherche le temps exact de ton duo film et révélateur sur digitaltruth.com, puis saisis-le.']];
+const DEVS=[['ilfosol','Ilfosol 3 (1+9)',9],['ilfosol14','Ilfosol 3 (1+14)',14],['id11','ID-11 ou D-76, pur',0],['id1','ID-11 ou D-76 (1+1)',1],['hc','HC-110, dilution B (1+31)',31],['ddx','Ilfotec DD-X (1+4)',4],['rod25','Rodinal (1+25)',25],['rod50','Rodinal (1+50)',50],['x','Autre',9]];
+// Temps à 20 °C en secondes, par sensibilité d'exposition puis par révélateur.
+// n : notice du fabricant du film ou du révélateur. d : base Digitaltruth, moins sûre.
+const CAT={
+Lucky:[['lucky','SHD 400',{400:{d:{ilfosol:450}}}],['luckynew','New SHD 400',{400:{d:{id11:540}}}]],
+Ilford:[
+['panf','Pan F Plus',{50:{n:{ilfosol14:270,id11:390,id1:510,hc:240,ddx:480,rod25:360,rod50:660}}}],
+['ortho','Ortho Plus',{80:{n:{ilfosol:300,ilfosol14:420}}}],
+['d100','Delta 100',{100:{n:{ilfosol:300,ilfosol14:450,id11:510,id1:660,hc:360,ddx:630}}}],
+['fp4','FP4 Plus',{125:{n:{ilfosol:255,ilfosol14:450,id11:510,id1:660,hc:540,ddx:600,rod25:540,rod50:900}}}],
+['sfx','SFX 200',{200:{n:{ilfosol:360,ilfosol14:540}},400:{n:{ilfosol:510,ilfosol14:810}}}],
+['hp5','HP5 Plus',{400:{n:{ilfosol:390,ilfosol14:660,id11:450,id1:780,hc:300,ddx:540,rod25:360,rod50:660}},200:{n:{ilfosol:300,ilfosol14:420}},800:{n:{ilfosol:810,ilfosol14:1170,id11:630,id1:990,hc:450,ddx:600,rod25:480}},1600:{n:{id11:840,hc:660,ddx:780}}}],
+['d400','Delta 400',{400:{n:{ilfosol:420,ilfosol14:720,id11:570,id1:840,hc:450,ddx:480,rod25:540,rod50:1200}},200:{n:{ilfosol:330,ilfosol14:480}},800:{n:{ilfosol:840,ilfosol14:1230}}}],
+['d3200','Delta 3200',{3200:{n:{ilfosol:660,ilfosol14:1020}},1600:{n:{ilfosol:600,ilfosol14:930}},800:{n:{ilfosol:450,ilfosol14:780}},6400:{n:{ilfosol:1080,ilfosol14:1380}}}]],
+Kentmere:[['k100','Pan 100',{100:{n:{ilfosol:300,ilfosol14:450,id11:540,id1:690,ddx:630},d:{hc:390}}}],['k400','Pan 400',{400:{n:{ilfosol:390,ilfosol14:690,id11:570,id1:990,ddx:690}},800:{n:{ilfosol:900,ilfosol14:1500}}}]],
+Kodak:[
+['tx','Tri-X 400',{400:{n:{ilfosol:450,ilfosol14:720,id11:405,id1:585,hc:225}},200:{n:{ilfosol:330,ilfosol14:510}},800:{n:{ilfosol:630,ilfosol14:1110}}}],
+['tm100','T-Max 100',{80:{n:{ilfosol:330,ilfosol14:540}}}],
+['tm400','T-Max 400',{400:{n:{ilfosol:360,ilfosol14:600,id11:450,id1:615,hc:330}},200:{n:{ilfosol:330,ilfosol14:450}},800:{n:{ilfosol:510,ilfosol14:840}}}],
+['p3200','T-Max P3200',{3200:{n:{ilfosol:600,ilfosol14:900}},1600:{n:{ilfosol:480,ilfosol14:780}},800:{n:{ilfosol:390,ilfosol14:660}},6400:{n:{ilfosol:780,ilfosol14:1110}}}]],
+Fomapan:[['f100','100 Classic',{100:{n:{id11:390}}}],['f200','200 Creative',{200:{n:{id11:330}}}],['f400','400 Action',{400:{n:{id11:450,id1:750,rod50:690},d:{ilfosol:510}}}]],
+Lomography:[['earl','Earl Grey 100',{100:{d:{ilfosol:300,ilfosol14:360,id11:360}}}],['lady','Lady Grey 400',{400:{d:{ilfosol:390}}}]],
+'Autres marques':[['acros','Fuji Acros 100',{80:{n:{ilfosol:300,ilfosol14:420}}}],['agfa100','Agfa Pan 100',{100:{n:{ilfosol:330,ilfosol14:465}}}],['agfa400','Agfa Pan 400',{400:{n:{ilfosol:405,ilfosol14:660}}}],['rpx100','Rollei RPX 100',{100:{d:{ilfosol:300,ilfosol14:450}}}],['chs','Adox CHS 100 II',{100:{d:{ilfosol:330}}}],['p30','Ferrania P30',{80:{d:{ilfosol:360}}}]]};
+const FILMS=Object.entries(CAT).flatMap(([m,l])=>l.map(([id,n,t])=>({id,marque:m,nom:m==='Autres marques'?n:m+' '+n,court:n,t})));
 const SOS=[
 ['#111','#111','Tout noir, bords compris','Le film a vu la lumière, souvent au chargement. Irrécupérable.'],
 ['#f3efe6','#f3efe6','Transparent, sans numéros','Fixateur versé avant le révélateur, ou révélateur mort. Teste une amorce dans chaque bain.'],
@@ -185,12 +215,17 @@ const SOS=[
 ['#d8d4cc','#111','Pâle, numéros bien noirs','Sous-exposé à la prise de vue. Vérifie l’ISO réglé et la cellule.'],
 ['repeating-linear-gradient(#111,#ddd 14px)','#111','Bandes ou taches','Film collé dans la spire, pas assez de liquide ou agitation irrégulière.']];
 const KEY='cuvee-1';
-let S={tank:'lomo',load:0,vol:350,mode:'dev',film:'lucky',devp:'ilfosol',dil:9,stop:'ilfostop',name:'',base:450,temp:20,fix:300,memo:'',rate:'',voice:false,chk:[],i:0,acc:0,start:0,on:false};
+let S={tank:'lomo',load:0,vol:350,mode:'dev',film:'lucky',ei:400,devp:'ilfosol',dil:9,fixp:'rapid',fdil:4,stop:'ilfostop',name:'',base:450,temp:20,fix:300,memo:'',rate:'',voice:false,chk:[],i:0,acc:0,start:0,on:false};
 let R=[];
 const tank=()=>TANKS.find(t=>t[0]===S.tank)||TANKS[0], load=()=>tank()[3][S.load]||tank()[3][0];
-const films=()=>[...FILMS.slice(0,-1),...R.map(r=>['r'+r.id,r.nom,r.base,'Ta recette.',r]),FILMS.at(-1)];
-const film=()=>films().find(f=>f[0]===S.film)||['?',S.name||'Ta recette',S.base,''];
-const filmName=()=>S.film==='autre'?(S.name||'Autre film'):film()[1];
+const film=()=>FILMS.find(f=>f.id===S.film),recipe=()=>R.find(r=>'r'+r.id===S.film);
+const filmName=()=>film()?film().nom+(isos()[0]===+S.ei?'':' à '+S.ei):recipe()?.nom||S.name||'Autre film';
+// l'ordre du catalogue met la sensibilité normale en premier ; JS trie les clés, d'où cette table
+const NORM={hp5:400,d400:400,d3200:3200,tx:400,tm400:400,p3200:3200,sfx:200,k400:400};
+const isos=()=>{const f=film();if(!f)return[];const k=Object.keys(f.t).map(Number),n=NORM[f.id]||k[0];return[n,...k.filter(x=>x!==n)]};
+const lookup=()=>{const c=film()?.t[S.ei];return c?.n?.[S.devp]?[c.n[S.devp],'n']:c?.d?.[S.devp]?[c.d[S.devp],'d']:null};
+const pickTime=()=>{if(film()){if(!isos().includes(+S.ei))S.ei=isos()[0];S.base=lookup()?.[0]||0}};
+const dilOf=()=>S.devp==='x'?S.dil:(DEVS.find(d=>d[0]===S.devp)||DEVS[0])[2],fdilOf=()=>S.fixp==='x'?S.fdil:4,ready=()=>S.mode==='refix'||S.base>=30;
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const devTime=()=>Math.round(S.base*Math.exp(-.085*(S.temp-20))/5)*5;
 const how=()=>'Retourne la cuve';
@@ -220,20 +255,25 @@ const setup=()=>{
  const T=tank(),dev=S.mode==='dev',ae=document.activeElement;
  for(const b of $('tanks').children)b.setAttribute('aria-pressed',b.dataset.t===S.tank);
  $('load').innerHTML=T[3].map((l,k)=>`<option value="${k}">${l[0]}</option>`).join('');
- $('film').innerHTML=films().map(f=>`<option value="${esc(f[0])}">${esc(f[1])}</option>`).join('');
- for(const k of['load','vol','mode','film','devp','stop','dil','name','temp','memo'])if(ae!==$(k)||$(k).tagName==='SELECT')$(k).value=S[k];
- if(ae!==$('mn'))$('mn').value=Math.floor(S.base/60);if(ae!==$('sc'))$('sc').value=S.base%60;
- for(const d of document.querySelectorAll('.d'))d.hidden=!dev;
- $('dilBox').hidden=!dev||S.devp!=='x';$('nameBox').hidden=!dev||S.film!=='autre';$('keepR').hidden=S.film!=='autre';
+ $('film').innerHTML=(R.length?`<optgroup label="Mes recettes">${R.map(x=>`<option value="r${esc(x.id)}">${esc(x.nom)}</option>`).join('')}</optgroup>`:'')+Object.entries(CAT).map(([m,l])=>`<optgroup label="${m}">${l.map(f=>`<option value="${f[0]}">${m==='Autres marques'?'':m+' '}${f[1]}</option>`).join('')}</optgroup>`).join('')+'<option value="autre">Autre film</option>';
+ $('ei').innerHTML=isos().map((x,k)=>`<option value="${x}">${x}${k?x>isos()[0]?', poussée':', retenue':' ISO'}</option>`).join('');$('ei').parentElement.hidden=!dev||isos().length<2;
+ $('devp').innerHTML=DEVS.map(d=>{const c=film()?.t[S.ei],ok=!film()||c?.n?.[d[0]]||c?.d?.[d[0]];return`<option value="${d[0]}">${d[1]}${ok||d[0]==='x'?'':', temps à saisir'}</option>`}).join('');
+ for(const k of['load','vol','mode','film','devp','stop','dil','fixp','fdil','ei','name','temp','memo'])if(ae!==$(k)||$(k).tagName==='SELECT')$(k).value=S[k];
+ if(ae!==$('mn'))$('mn').value=S.base?Math.floor(S.base/60):'';if(ae!==$('sc'))$('sc').value=S.base?S.base%60:'';
+ for(const d of document.querySelectorAll('.d'))if(d.firstChild!==$('ei').previousElementSibling)d.hidden=!dev;
+ $('dilBox').hidden=!dev||S.devp!=='x';$('fdilBox').hidden=S.fixp!=='x';$('nameBox').hidden=!dev||S.film!=='autre';$('keepR').hidden=S.film!=='autre';
  $('cfg').disabled=lockd();$('lockmsg').hidden=!lockd();
  $('tip').textContent=(S.vol<load()[1]?`Attention, il faut au moins ${load()[1]} ml ici. `:'')+T[4];
  const deg=String(S.temp).replace('.',',')+' °C';$('tv').textContent=deg;
- $('src').textContent=S.devp==='ilfosol'||film()[4]?film()[3]:'Ces temps valent pour l’Ilfosol 3. Avec ce révélateur, cherche le tien sur digitaltruth.com et saisis-le ici.';
- $('tnote').textContent=S.temp>20?`Durée ajustée : ${fmt(devTime())}. C’est une estimation, 20 °C reste le plus sûr.`:`Durée : ${fmt(devTime())}.`;
- const M=[...(dev?[['Révélateur',S.dil,'dev']]:[]),...(dev&&S.stop!=='eau'?[['Arrêt',19,'stop']]:[]),['Fixateur',4,'fix']];
- $('mix').innerHTML=M.map(([n,q,c])=>`<li><i style="height:${Math.max(4,58/(q+1)*1.7)}%;background:var(--${c})"></i><div><b>${n}</b><span>1+${q}</span><strong class="u">${ml(S.vol/(q+1))} ml</strong><span>+ ${ml(S.vol-S.vol/(q+1))} ml d’eau</span></div></li>`).join('');
+ const L=lookup(),same=L&&L[0]===S.base,short=S.base>=30&&S.base<300?' Moins de 5 min : verse et vide vite, sinon le film sera marqué.':'';
+ $('src').textContent=!S.base?'Pas de temps fiable trouvé pour ce duo. Regarde la notice du révélateur, puis saisis le temps ici.':(recipe()?'Ta recette.':same?(L[1]==='n'?'Temps tiré d’une notice de fabricant.':'Temps de la base Digitaltruth, à prendre comme point de départ.'):'Temps saisi par toi.')+short;
+ $('src').classList.toggle('al',!S.base);$('ready').disabled=$('go').disabled=!ready();$('ready').textContent=ready()?'Aller au chrono':'Il manque le temps de révélateur';
+ $('tnote').textContent=!S.base?'':S.temp>20?`Durée ajustée : ${fmt(devTime())}. C’est une estimation, 20 °C reste le plus sûr.`:`Durée : ${fmt(devTime())}.`;
+ const M=[...(dev?[['Révélateur',dilOf(),'dev']]:[]),...(dev&&S.stop!=='eau'?[['Arrêt',S.stop==='kodak'?63:19,'stop']]:[]),['Fixateur',fdilOf(),'fix']],mk=M.map(m=>m[0]).join();
+ if($('mix').dataset.k!==mk){$('mix').dataset.k=mk;$('mix').innerHTML=M.map(([n,,c])=>`<li><i style="height:0;background:var(--${c})"></i><div><b>${n}</b><span></span><strong class="u"></strong><span></span></div></li>`).join('');void $('mix').offsetHeight}
+ M.forEach(([,q],k)=>{const li=$('mix').children[k],[x,y]=li.querySelectorAll('span');li.firstChild.style.height=(q?Math.max(5,98/(q+1)):60)+'%';x.textContent=q?'1+'+q:'pur';li.querySelector('.u').textContent=ml(S.vol/(q+1))+' ml';y.textContent=q?`+ ${ml(S.vol-S.vol/(q+1))} ml d’eau`:'sans eau'});
  const C=[S.tank==='lomo'||!dev?'Cuve et spire bien sèches':'Noir total ou manchon prêt, spire bien sèche',...(dev?['Amorce testée dans le révélateur']:[]),'Amorce testée dans le fixateur',`Bains à ${deg}, vérifiés au thermomètre`,'Bains rangés dans l’ordre','Téléphone en mode sonore, au sec'];
- $('chk').innerHTML=C.map((t,k)=>`<li><label><input type="checkbox" id="c${k}" ${S.chk.includes(k)?'checked':''}>${t}</label></li>`).join('');
+ $('chk').innerHTML=C.map((t,k)=>`<li><label><input type="checkbox" id="k-${k}" ${S.chk.includes(k)?'checked':''}>${t}</label></li>`).join('');
  $('voice').textContent=S.voice?'Voix active':'Voix coupée';$('voice').setAttribute('aria-pressed',S.voice);
  for(const b of $('stars').children)b.setAttribute('aria-pressed',b.dataset.r===S.rate);
  const n3=S.tank==='pat3'?3:S.tank==='pat2'||S.tank==='jobo'?2:1;if(n3+S.tank!==k3){k3=n3+S.tank;D3?.kind(n3,S.tank==='lomo')}
@@ -259,12 +299,18 @@ const draw=()=>{
  if($('say').textContent!==a)$('say').textContent=a;if($('sub').textContent!==u)$('sub').textContent=u;
  document.body.classList.toggle('spin',S.on&&f==='agite');pose(S.on&&f==='agite'?'flip':S.on&&(f==='vide'||f==='fin')?'pour':'rest');
  if(S.on&&S.i+f!==last){last=S.i+f;beep(SND[f]);speak(f==='fin'?a+'. '+u:a)}};
-const go=k=>{Object.assign(S,{i:k,acc:0,start:0,on:false});last='';keep();setup()};
+const bump=()=>{const c=$('clock');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')};
+const go=k=>{Object.assign(S,{i:k,acc:0,start:0,on:false});last='';keep();setup();bump()};
 const twice=(b,txt,fn)=>{if(b.dataset.w){b.textContent=b.dataset.w;delete b.dataset.w;fn()}else{b.dataset.w=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.dataset.w){b.textContent=b.dataset.w;delete b.dataset.w}},3000)}};
 
 const V=['prepa','chrono','carnet','sos'];
-const route=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:lockd()?'chrono':'prepa';for(const x of V)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')};
-const open=v=>{location.hash=v;for(const x of V)$('v-'+x).hidden=x!==v;setTimeout(route)};
+const TINT={prepa:'stop',chrono:'dev',carnet:'wet',sos:'fix'},calm=matchMedia('(prefers-reduced-motion:reduce)');let cur='',tw;
+const show=v=>{for(const x of V)$('v-'+x).hidden=x!==v;[...document.querySelectorAll('#v-'+v+' .in>*,#v-'+v+' #sos>li')].forEach((e,k)=>e.style.setProperty('--n',Math.min(k,9)))};
+const pill=()=>{const a=document.querySelector('nav [aria-current]'),i=document.querySelector('nav i');if(a){i.style.width=a.offsetWidth+'px';i.style.transform=`translateX(${a.offsetLeft}px)`}};
+const wipe=(c,cls,mid)=>{const w=$('wipe');clearTimeout(tw);w.className='';if(calm.matches){mid();return}w.style.setProperty('--c',`var(--${c})`);void w.offsetWidth;w.className=cls;tw=setTimeout(mid,cls==='intro'?0:300)};
+const route=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:cur||(lockd()?'chrono':'prepa');for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');pill();if(v===cur)return;const first=!cur;cur=v;if(first)show(v);else wipe(TINT[v],'go',()=>show(cur))};
+const open=v=>{location.hash=v};
+addEventListener('resize',pill);document.fonts?.ready.then(pill);
 addEventListener('hashchange',route);
 
 $('go').onclick=()=>{wake();if(S.on){S.acc+=Date.now()-S.start;S.on=false}else{S.start=Date.now();S.on=true}last='';keep();setup()};
@@ -279,12 +325,13 @@ const num=(v,a,b,d)=>{v=parseFloat(v);return isFinite(v)?Math.min(b,Math.max(a,v
 const on=(k,ev,fn)=>$(k).addEventListener(ev,e=>{fn(e.target.value);keep();setup()});
 on('load','change',v=>{S.load=+v;S.vol=load()[1]});on('vol','input',v=>S.vol=num(v,100,3000,S.vol));
 on('mode','change',v=>{S.mode=v;S.chk=[]});on('stop','change',v=>S.stop=v);
-on('film','change',v=>{S.film=v;const f=film();S.base=f[2];if(f[4]){S.devp=f[4].devp;S.dil=f[4].dil}});
-on('devp','change',v=>{S.devp=v;S.dil=v==='hc'?31:9});on('dil','input',v=>S.dil=Math.round(num(v,0,200,9)));
+on('film','change',v=>{S.film=v;const x=recipe();if(x){S.base=x.base;S.devp=x.devp;S.dil=x.dil}else if(film()){S.ei=isos()[0];pickTime()}});
+on('ei','change',v=>{S.ei=+v;pickTime()});on('devp','change',v=>{S.devp=v;pickTime()});on('dil','input',v=>S.dil=Math.round(num(v,0,200,9)));
+on('fixp','change',v=>S.fixp=v);on('fdil','input',v=>S.fdil=Math.round(num(v,0,50,4)));
 on('temp','input',v=>S.temp=+v);on('name','input',v=>S.name=v);$('memo').oninput=e=>{S.memo=e.target.value;keep()};
-for(const k of['mn','sc'])on(k,'input',()=>S.base=Math.max(30,Math.round(num($('mn').value,0,60,0)*60+num($('sc').value,0,59,0))));
-for(const k of['vol','mn','sc','dil'])$(k).addEventListener('blur',()=>setTimeout(setup));
-$('chk').onchange=e=>{const k=+e.target.id.slice(1);S.chk=e.target.checked?[...S.chk,k]:S.chk.filter(x=>x!==k);keep()};
+for(const k of['mn','sc'])on(k,'input',()=>S.base=Math.round(num($('mn').value,0,60,0)*60+num($('sc').value,0,59,0)));
+for(const k of['vol','mn','sc','dil','fdil'])$(k).addEventListener('blur',()=>setTimeout(setup));
+$('chk').onchange=e=>{const k=+e.target.id.slice(2);S.chk=e.target.checked?[...S.chk,k]:S.chk.filter(x=>x!==k);keep()};
 $('stars').onclick=e=>{const b=e.target.closest('button');if(b){S.rate=S.rate===b.dataset.r?'':b.dataset.r;keep();setup()}};
 
 let c0=0,cv=0;
@@ -302,16 +349,16 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const day=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)},age=s=>Math.max(0,Math.round((day(today())-day(s))/864e5));
 const tell=t=>$('msg').textContent=t;
 const bottles=()=>{const b=B||{};for(const[k,v]of[['dOpen',b.dev],['fMix',b.fix]])if(document.activeElement!==$(k))$(k).value=v||'';
- const left=Math.max(0,500-(b.ml||0)),each=S.vol/(S.dil+1);
- $('dN').textContent=b.dev?age(b.dev)+' j':'–';$('dS').textContent=!b.dev?'Note la date d’ouverture.':S.devp==='ilfosol'&&age(b.dev)>120?'Plus de 4 mois : teste-le ou remplace-le.':`Encore environ ${Math.floor(left/each)} cuves.`;
+ const left=Math.max(0,500-(b.ml||0)),each=S.vol/(dilOf()+1);
+ $('dN').textContent=b.dev?age(b.dev)+' j':'–';$('dS').textContent=!b.dev?'Note la date d’ouverture.':S.devp.startsWith('ilfosol')&&age(b.dev)>120?'Plus de 4 mois : teste-le ou remplace-le.':dilOf()?`Encore environ ${Math.floor(left/each)} cuves.`:'Révélateur prêt à l’emploi : suis sa notice.';
  $('fN').textContent=b.fix?(b.n||0)+' film'+((b.n||0)>1?'s':''):'–';$('fS').textContent=b.fix?`Mélange de ${age(b.fix)} j. Teste avant chaque film.`:'Note la date du mélange.'};
 const putB=async x=>{if(!db||!B){tell('Le carnet n’est pas chargé, rien n’est enregistré.');bottles();return}const n={...B,...x};try{await db.doc('labo/flacons').set(n);B=n}catch{tell('Échec de l’enregistrement des flacons.')}bottles()};
 $('dOpen').onchange=e=>putB({dev:e.target.value,ml:0});$('fMix').onchange=e=>putB({fix:e.target.value,n:0});
-$('keepR').onclick=async()=>{const nom=S.name.trim();if(!nom){$('rmsg').textContent='Donne d’abord un nom au film.';return}if(!db){$('rmsg').textContent='Carnet indisponible, recette non gardée.';return}
- const id='r'+Date.now();try{await db.doc('recettes/'+id).set({nom,base:S.base,devp:S.devp,dil:S.dil});$('rmsg').textContent='Recette gardée dans la liste des pellicules.'}catch{$('rmsg').textContent='Échec, réessaie.'}};
+$('keepR').onclick=async()=>{const nom=S.name.trim();if(!nom){$('rmsg').textContent='Donne d’abord un nom au film.';return}if(S.base<30){$('rmsg').textContent='Saisis d’abord le temps.';return}if(!db){$('rmsg').textContent='Carnet indisponible, recette non gardée.';return}
+ const id='r'+Date.now();try{await db.doc('recettes/'+id).set({nom,base:S.base,devp:S.devp,dil:dilOf()});$('rmsg').textContent='Recette gardée dans la liste des pellicules.'}catch{$('rmsg').textContent='Échec, réessaie.'}};
 $('save').onclick=async()=>{if(!db){tell('Carnet indisponible ici. Ouvre la page connecté à ton compte.');return}const b=$('save'),at=Date.now(),dev=S.mode==='dev';b.disabled=true;
  try{await db.doc('journal/j'+at).set({at,jour:today(),mode:S.mode,film:dev?filmName():'Refixage',temps:dev?devTime():S.fix,temp:S.temp,vol:S.vol,cuve:tank()[1],avis:S.rate,note:S.memo.trim()});
- S.memo=S.rate='';$('memo').value='';keep();setup();tell('Enregistré.');if(B)await putB({n:(B.n||0)+load()[2],ml:(B.ml||0)+(dev?S.vol/(S.dil+1):0)})}catch{tell('Échec. Ta note est toujours là, réessaie.')}b.disabled=false};
+ S.memo=S.rate='';$('memo').value='';keep();setup();tell('Enregistré.');if(B)await putB({n:(B.n||0)+load()[2],ml:(B.ml||0)+(dev?S.vol/(dilOf()+1):0)})}catch{tell('Échec. Ta note est toujours là, réessaie.')}b.disabled=false};
 $('log').onclick=e=>{const b=e.target.closest('button');if(b)twice(b,'Confirmer ?',async()=>{try{await db.doc('journal/'+b.dataset.id).delete()}catch{tell('Suppression impossible.')}})};
 const list=q=>{$('log').innerHTML=q.docs.map(d=>{const x=d.data();return`<li><div><h3>${esc(x.film)}${x.avis?' · '+esc(x.avis):''}</h3><span class="s">${esc(day(x.jour||today()).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}, ${x.mode==='dev'?'révélé':'fixé'} ${esc(fmt(+x.temps||0))} à ${esc(x.temp)} °C, ${esc(x.cuve)}, ${esc(x.vol)} ml</span></div><button data-id="${esc(d.id)}">Effacer</button>${x.note?`<p>${esc(x.note)}</p>`:''}</li>`}).join('')};
 const localDb=()=>{const K='cuvee-carnet';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')}catch{}
@@ -329,7 +376,7 @@ const connect=async()=>{const slow=setTimeout(()=>tell('Le carnet met du temps �
  db.doc('labo/flacons').onSnapshot(s=>{if(s.exists)B={...s.data()};else if(!s.metadata?.fromCache)B={};bottles()},bad);
  db.collection('recettes').onSnapshot(q=>{R=q.docs.map(d=>({id:d.id,...d.data()}));setup()},()=>{});
  db.collection('journal').orderBy('at','desc').limit(100).onSnapshot(q=>{clearTimeout(slow);list(q);if(!q.docs.length)tell('Ton premier développement apparaîtra ici.');else if($('msg').textContent.startsWith('Chargement'))tell('')},bad)};
-const boot=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}if(d&&d.film)Object.assign(S,d);setup();bottles();route();connect()};
+const boot=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}if(d&&d.film)Object.assign(S,d);if(film()&&!isos().includes(+S.ei))S.ei=isos()[0];setup();bottles();route();connect();if(!S.on)wipe('stop','intro',()=>{})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 if(!window.claude&&location.protocol==='https:')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }

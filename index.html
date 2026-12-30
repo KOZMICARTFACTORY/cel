@@ -18,6 +18,10 @@ p{margin:0;max-width:52ch}.l{font-size:clamp(17px,2vw,21px)}
 .w{max-width:1240px;margin:auto;padding:0 max(18px,4vw)}.sec{padding:clamp(72px,11vw,150px) 0}
 a.b{display:inline-grid;place-items:center;min-height:58px;padding:0 28px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:18px;text-decoration:none;border:2px solid var(--ink)}
 :focus-visible{outline:3px solid #2456ff;outline-offset:3px}[hidden]{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(70px)}}@keyframes drop{0%{transform:translateY(-120%)}65%{transform:translateY(6%)}}
+#word span{display:inline-block;animation:drop .8s cubic-bezier(.3,.8,.3,1) backwards}#word span:nth-child(2){animation-delay:.1s}#word span:nth-child(3){animation-delay:.2s}
+#c3{animation:rise .9s .25s cubic-bezier(.2,.9,.25,1) backwards}a.b{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}a.b:hover{transform:translateY(-3px) scale(1.03)}a.b:active{transform:scale(.95)}
+@supports (animation-timeline:view()){.sec h2,.sec .l,#sg>div,#ml li,#mg .t,#ph{animation:rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 55%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -34,11 +38,11 @@ a.b{display:inline-grid;place-items:center;min-height:58px;padding:0 28px;border
 #parts{position:absolute;inset:0;margin:0;padding:0;list-style:none;opacity:0;pointer-events:none}
 #parts li{position:absolute;width:min(40vw,300px)}#parts li:nth-child(odd){left:max(18px,7vw)}#parts li:nth-child(even){right:max(18px,7vw);text-align:right}
 #parts span{font-size:15px;line-height:1.35;display:block;margin-top:5px}
-@media(max-width:600px){#parts li{width:27vw}#parts li:nth-child(odd){left:14px}#parts li:nth-child(even){right:14px}#parts li:nth-child(2){top:17%!important}#parts li:nth-child(4){top:87%!important;width:60vw}#parts h3{font-size:15px}#parts span{font-size:13px}}
+@media(max-width:600px){#parts li{width:27vw}#parts li:nth-child(odd){left:14px}#parts li:nth-child(even){right:14px}#parts li:nth-child(2){top:17%!important}#parts li:nth-child(4){top:87%!important;width:60vw}#parts h3{font-size:clamp(12.5px,3.9vw,15px)}#sg h3{font-size:clamp(14px,4.6vw,20px)}#parts span{font-size:13px}}
 </style>
 <nav id="top"><a href="#stage" aria-label="Cel, haut de page"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M52.5 17.2A25 25 0 1 0 52.5 46.8" fill="none" stroke="#111" stroke-width="11"/><path d="M32 18c5.500 7 9 11.500 9 16a9 9 0 0 1-18 0c0-4.500 3.500-9 9-16z" fill="#ff5436"/><circle cx="57" cy="32" r="4.500" fill="#111"/></svg></a><a href="app.html">Ouvrir l’appli</a></nav>
 <div id="stage"><div id="pin">
-<h1 id="word">cel</h1>
+<h1 id="word" aria-label="cel"><span aria-hidden="true">c</span><span aria-hidden="true">e</span><span aria-hidden="true">l</span></h1>
 <canvas id="c3" role="img" aria-label="Cuve de développement en 3D qui s’ouvre au défilement"></canvas>
 <ul id="parts">
 <li style="top:15%"><h3>La manivelle</h3><span>Charge le film sans chambre noire.</span></li>
@@ -68,7 +72,7 @@ a.b{display:inline-grid;place-items:center;min-height:58px;padding:0 28px;border
 <style>
 #mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3vw,36px);margin-top:40px}
 .t{border:3px solid var(--ink);border-radius:8px 8px 80px 80px;height:clamp(290px,40vw,460px);position:relative;overflow:hidden;text-align:center;padding:clamp(16px,3vw,34px) 6px}
-.t i{position:absolute;inset:auto 0 0;border-top:3px solid var(--ink)}.t div{position:relative}.t .u{display:block;font-size:clamp(23px,5.200vw,62px);margin:10px 0 6px}
+.t i{position:absolute;inset:auto 0 0;border-top:3px solid var(--ink);transition:height .5s cubic-bezier(.3,1.35,.5,1)}.t div{position:relative}.t .u{display:block;font-size:clamp(23px,5.200vw,62px);margin:10px 0 6px}
 #vol{width:100%;height:48px;accent-color:var(--ink);margin-top:10px}#vr{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 #vr button{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border-radius:99px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}#vr [aria-pressed=true]{background:var(--ink);color:#fff}
 </style>
@@ -100,7 +104,7 @@ a.b{display:inline-grid;place-items:center;min-height:58px;padding:0 28px;border
 <li><h3>Six cuves prêtes</h3><p>Lomo Daylight, Paterson 1, 2 et 3 spires, Jobo 1520, ou la tienne.</p></li>
 <li><h3>Carnet</h3><p>Film, temps, température, note : tu sais refaire ce qui a marché.</p></li>
 <li><h3>Flacons suivis</h3><p>L’âge du révélateur et le nombre de films passés dans le fixateur.</p></li>
-<li><h3>Tes recettes</h3><p>Enregistre le temps de chaque film que tu essaies.</p></li>
+<li><h3>Films et recettes</h3><p>27 pellicules, les révélateurs courants, et tes propres temps à enregistrer.</p></li>
 </ul></div></section>
 
 <style>
@@ -132,7 +136,9 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)
 const P=[['Lomo Daylight',350],['Paterson, 1 film',290],['Paterson, 2 films',580]],ml=x=>String(Math.round(x*2)/2).replace('.',',');
 $('vr').innerHTML=P.map(p=>`<button type="button" data-v="${p[1]}">${p[0]}</button>`).join('');
 const mix=()=>{const v=+$('vol').value;$('vt').textContent=v+' ml';for(const b of $('vr').children)b.setAttribute('aria-pressed',+b.dataset.v===v);
- $('mg').innerHTML=[['Révélateur',9,'dev'],['Arrêt',19,'stop'],['Fixateur',4,'fix']].map(([n,q,c])=>`<div class="t"><i style="height:${100/(q+1)*(1.200+v/1000)}%;background:var(--${c})"></i><div><b>${n}</b><span class="u">${ml(v/(q+1))} ml</span>+ ${ml(v-v/(q+1))} ml d’eau</div></div>`).join('')};
+ const M=[['Révélateur',9,'dev'],['Arrêt',19,'stop'],['Fixateur',4,'fix']];
+ if(!$('mg').children.length)$('mg').innerHTML=M.map(([n,,c])=>`<div class="t"><i style="background:var(--${c})"></i><div><b>${n}</b><span class="u"></span><span></span></div></div>`).join('');
+ M.forEach(([,q],k)=>{const t=$('mg').children[k],[x,y]=t.querySelectorAll('span');t.firstChild.style.height=100/(q+1)*(1.2+v/1000)+'%';x.textContent=ml(v/(q+1))+' ml';y.textContent=`+ ${ml(v-v/(q+1))} ml d’eau`})};
 $('vol').oninput=mix;$('vr').onclick=e=>{const b=e.target.closest('button');if(b){$('vol').value=b.dataset.v;mix()}};mix();
 
 const hill='<path d="M20 98L74 52l34 30 26-20 46 36z"',neg=(bg,sky,land,num)=>`<svg viewBox="0 0 200 150" aria-hidden="true"><rect x="1.500" y="1.500" width="197" height="147" rx="6" fill="${bg}" stroke="#111" stroke-width="3"/>${[0,1,2,3,4,5,6].map(k=>`<rect x="${13+k*26}" y="9" width="14" height="10" rx="2.500" fill="#7da2ff"/><rect x="${13+k*26}" y="131" width="14" height="10" rx="2.500" fill="#7da2ff"/>`).join('')}<rect x="16" y="30" width="168" height="90" fill="${sky}"/><g transform="translate(0 22)">${hill} fill="${land}"/></g><text x="16" y="28" font-size="9" font-weight="700" fill="${num}">12</text></svg>`;
