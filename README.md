@@ -4,7 +4,7 @@ Une appli web pour développer ses pellicules à la maison, en noir et blanc ou 
 
 - **Prépa** : cuve, film, révélateur, température, et les millilitres à mélanger
 - **Chrono** : une couleur par bain, une cuve en 3D qui montre le geste, des bips et une voix
-- **Scan** : photo du négatif, cadre, redressement et inversion en noir et blanc ou en couleur, sans rien envoyer
+- **Scan** : photo du négatif, cadre, redressement et inversion en noir et blanc ou en couleur, retouche, taches et export, sans rien envoyer
 - **Carnet** : développements, recettes, âge des flacons
 - **SOS** : test du fixateur et lecture d'un négatif raté
 
