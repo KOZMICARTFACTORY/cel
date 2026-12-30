@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cel</title>
+<meta name="claude:search" content="cel, minuteur de développement de pellicules noir et blanc à la maison. On choisit sa cuve et son film, la page calcule les mélanges, puis l’écran se vide comme un bain coloré avec des alertes d’agitation sonores ou vocales. Carnet, suivi des flacons, test du fixateur et aide pour lire un négatif raté. Fond blanc, aplats rouge, jaune, bleu et rose. Aussi : film developing timer, darkroom app.">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap">
+<style>
+/* Concept : l'écran est la cuve. Une couleur par bain, le niveau baisse avec le temps. */
+:root{--ink:#111;--bg:#fff;--dev:#ff5436;--stop:#ffd21f;--fix:#7da2ff;--rinse:#a5e6f2;--wet:#ffb0d0;--line:#111}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+h1,h2,h3,.u{font-family:Unbounded,"Arial Black",sans-serif;font-weight:700;line-height:1.1;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(30px,8.4vw,44px)}h2{font-size:22px;margin:38px 0 14px}h3{font-size:16px}
+p{margin:0 0 10px;max-width:64ch}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:5px}
+input,select,button,textarea{font:inherit;font-size:16px;color:var(--ink);min-height:48px;border-radius:14px;width:100%}
+input,select,textarea{border:2px solid var(--line);background:#fff;padding:9px 12px}
+button{border:2px solid var(--line);background:transparent;font-weight:700;cursor:pointer;padding:9px 14px}
+button.k{background:var(--ink);color:#fff}
+button:disabled,fieldset:disabled{opacity:.45}fieldset{border:0;margin:0;padding:0}
+:focus-visible{outline:3px solid #2456ff;outline-offset:2px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.v{overflow-y:auto;height:100%}.in{max-width:720px;margin:auto;padding:22px 18px 40px}
+.s{font-size:15px;color:#4a4a4a}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:2px solid var(--line)}
+#logo{display:flex;align-items:baseline;gap:3px;font:700 41px/.95 Unbounded,"Arial Black",sans-serif;letter-spacing:-.05em}
+#logo svg{width:27px;height:27px;overflow:visible}
+header button{width:auto;min-height:44px;font-size:14px;border-radius:99px}
+</style>
+<header>
+<div id="logo" role="img" aria-label="cel"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M52.5 17.2A25 25 0 1 0 52.5 46.8" fill="none" stroke="#111" stroke-width="11"/><path d="M32 18c5.500 7 9 11.500 9 16a9 9 0 0 1-18 0c0-4.500 3.500-9 9-16z" fill="#ff5436"/><circle cx="57" cy="32" r="4.500" fill="#111"/></svg><span aria-hidden="true">el</span></div>
+<button id="voice" aria-pressed="false">Voix coupée</button>
+</header>
+<div>
+
+<style>
+#tanks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+#tanks button{padding:10px 6px;border-radius:20px;font-size:14px;line-height:1.2;display:grid;justify-items:center;align-content:space-between;gap:8px}
+#tanks svg{height:86px;width:100%}#tanks [aria-pressed=true]{background:var(--stop)}
+#mix{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#mix li{border:2px solid var(--line);border-radius:6px 6px 26px 26px;height:236px;position:relative;overflow:hidden;padding:12px 8px;text-align:center}
+#mix i{position:absolute;inset:auto 0 0;border-top:2px solid var(--line)}#mix div{position:relative}
+#mix .u{font-size:clamp(19px,5.600vw,28px);display:block;margin-top:8px}#mix span{font-size:14px;display:block;line-height:1.3}
+#chk{list-style:none;padding:0;margin:0}#chk label{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:500;font-size:16px;margin:0;border-bottom:1px solid #ccc}
+#chk input{appearance:none;flex:none;width:26px;min-height:26px;height:26px;border-radius:50%;padding:0}#chk input:checked{background:var(--dev)}
+#temp{padding:0;border:0;accent-color:var(--ink)}
+</style>
+<section class="v" id="v-prepa"><div class="in">
+<h1>Quelle cuve ?</h1>
+<p id="lockmsg" hidden style="margin-top:12px"><strong>Un développement est en cours.</strong> Recommence à zéro dans Chrono pour changer les réglages.</p>
+<fieldset id="cfg">
+<div id="tanks"></div>
+<div class="g"><div><label for="load">Dans la cuve</label><select id="load"></select></div>
+<div><label for="vol">Volume (ml)</label><input id="vol" type="number" inputmode="numeric" min="100" max="3000"></div></div>
+<p class="s" id="tip"></p>
+<h2>Quel film ?</h2>
+<div class="g"><div><label for="mode">Je veux</label><select id="mode"><option value="dev">Développer</option><option value="refix">Refixer un film voilé</option></select></div>
+<div class="d"><label for="film">Pellicule</label><select id="film"></select></div>
+<div class="d"><label for="devp">Révélateur</label><select id="devp"><option value="ilfosol">Ilfosol 3 (1+9)</option><option value="hc">HC-110 (1+31)</option><option value="x">Autre</option></select></div>
+<div class="d"><label for="stop">Arrêt</label><select id="stop"><option value="ilfostop">Ilfostop (1+19)</option><option value="eau">Eau simple</option></select></div>
+<div id="dilBox"><label for="dil">Dilution : 1 +</label><input id="dil" type="number" inputmode="numeric" min="0" max="200"></div>
+<div id="nameBox"><label for="name">Nom du film</label><input id="name" maxlength="60" placeholder="Ex. Fomapan 400"></div></div>
+<div class="d">
+<div class="g"><div><label for="mn">Minutes à 20 °C</label><input id="mn" type="number" inputmode="numeric" min="0" max="60"></div><div><label for="sc">Secondes</label><input id="sc" type="number" inputmode="numeric" min="0" max="59"></div></div>
+<p class="s" id="src"></p>
+<button id="keepR" style="margin-bottom:16px">Garder cette recette</button><p id="rmsg" class="s" role="status"></p>
+<label for="temp">Bain à <span id="tv"></span></label><input id="temp" type="range" min="20" max="24" step="0.5"><p class="s" id="tnote"></p></div>
+</fieldset>
+<h2>À mélanger</h2>
+<ul id="mix"></ul>
+<p class="s" style="margin-top:12px">Le chiffre est le concentré, le reste est de l’eau à la température du bain. Verse le concentré dans l’eau, avec des gants. Agent mouillant : dose de l’étiquette.</p>
+<h2>Avant de lancer</h2>
+<ul id="chk"></ul>
+<button class="k" id="ready" style="margin-top:22px;min-height:58px">Aller au chrono</button>
+</div></section>
+
+<style>
+#v-chrono{position:relative;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 18px 16px;isolation:isolate}
+#liq{position:absolute;inset:0;z-index:-1;transition:transform .4s linear;will-change:transform}
+#liq div{position:absolute;inset:22px 0 0;background:var(--c)}
+#liq svg{position:absolute;top:0;left:0;width:200%;height:23px;fill:var(--c)}
+.spin #liq svg{animation:w 1.300s linear infinite}@keyframes w{to{transform:translateX(-50%)}}
+#steps{display:flex;gap:5px;max-width:720px;width:100%;margin:auto}
+#steps button{flex:1 1 0;padding:4px 1px;min-height:46px;font-size:clamp(11.500px,3.200vw,15px);border-radius:12px;background:#fff;line-height:1.1}
+#steps .past{background:var(--ink);color:#fff}#steps .now{box-shadow:inset 0 -6px 0 var(--ink)}
+#mid{display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden}
+#c3{display:block;width:100%;height:0;flex:0 1 250px;min-height:0;margin:auto auto 0}#mid{padding-bottom:12px}#mid>:not(canvas){flex:none}#sub{margin-bottom:auto!important}
+#clock{font:800 clamp(64px,22vw,190px)/1 Unbounded,"Arial Black",sans-serif;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+#say{font:700 clamp(22px,6.400vw,34px)/1.12 Unbounded,"Arial Black",sans-serif;letter-spacing:-.02em;margin:10px auto;min-height:2.300em;display:grid;place-items:center}
+#sub{margin:0 auto;min-height:3em;font-weight:500}
+#ctl{max-width:560px;width:100%;margin:auto;display:grid;gap:10px}#ctl .g{margin:0}#ctl button:not(.k){background:#fff}#go{min-height:62px;font-size:19px}
+</style>
+<section class="v" id="v-chrono" hidden>
+<div id="liq" aria-hidden="true"><svg viewBox="0 0 800 23" preserveAspectRatio="none"><path d="M0 12Q50 -8 100 12T200 12T300 12T400 12T500 12T600 12T700 12T800 12V23H0z"/></svg><div></div></div>
+<div id="steps"></div>
+<div id="mid"><canvas id="c3" aria-hidden="true"></canvas><div id="clock" role="timer">0:00</div><p id="say" aria-live="assertive"></p><p id="sub"></p></div>
+<div id="ctl"><p id="warn" role="status" hidden style="text-align:center;font-weight:700;margin:auto">Ce bain n’est pas fini. Touche encore pour le passer.</p>
+<button class="k" id="go"></button><div class="g"><button id="next">Suivant</button><button id="reset">Recommencer</button></div>
+<button id="note" hidden>Noter dans le carnet</button></div>
+</section>
+
+<style>
+#fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#fl>div{border-radius:20px;padding:16px 14px;border:2px solid var(--line)}#fl .u{font-size:34px;display:block}
+#log{list-style:none;margin:16px 0 0;padding:0}#log li{border-top:2px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+#log p{grid-column:1/-1;margin:0;overflow-wrap:anywhere}#log button{width:auto;min-height:44px}
+#stars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}#stars [aria-pressed=true]{background:var(--wet)}
+textarea{min-height:90px;display:block;margin-bottom:12px}
+</style>
+<section class="v" id="v-carnet" hidden><div class="in">
+<h1>Carnet</h1>
+<h2 style="margin-top:22px">Ce développement</h2>
+<div id="stars"><button data-r="raté">Raté</button><button data-r="bof">Bof</button><button data-r="top">Top</button></div>
+<label for="memo">Note</label><textarea id="memo" maxlength="600" placeholder="Appareil, lumière, négatif dense ou pâle…"></textarea>
+<button class="k" id="save">Enregistrer</button>
+<p id="msg" role="status" class="s" style="margin-top:10px">Chargement du carnet…</p>
+<ul id="log"></ul>
+<h2>Flacons</h2>
+<div id="fl"><div style="background:var(--dev)"><b>Révélateur</b><span class="u" id="dN"></span><span id="dS"></span></div><div style="background:var(--fix)"><b>Fixateur dilué</b><span class="u" id="fN"></span><span id="fS"></span></div></div>
+<div class="g" style="margin-top:14px"><div><label for="dOpen">Révélateur ouvert le</label><input id="dOpen" type="date"></div><div><label for="fMix">Fixateur dilué le</label><input id="fMix" type="date"></div></div>
+<p class="s">Changer une date remet le compteur du flacon à zéro. Le compte du révélateur part d’un flacon neuf de 500 ml.</p>
+<div id="bak" hidden><h2>Sauvegarde</h2><p class="s">Le carnet reste dans ce navigateur. Exporte-le de temps en temps, surtout si l’appli n’est pas sur ton écran d’accueil.</p><div class="g"><button id="exp">Exporter</button><div><label for="imp">Importer</label><input id="imp" type="file" accept=".json,application/json"></div></div></div>
+</div></section>
+
+<style>
+#clip{background:var(--fix);border:2px solid var(--line);border-radius:26px;padding:20px 18px;margin-top:20px}#clip .u{font-size:54px}
+#sos{list-style:none;padding:0;margin:0}#sos li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;padding:18px 0;border-top:2px solid var(--line)}#sos svg{width:104px}#sos p{margin:6px 0 0}
+</style>
+<section class="v" id="v-sos" hidden><div class="in">
+<h1>Ça a raté ?</h1>
+<div id="clip"><h3>Test du fixateur</h3><p style="margin-top:8px">En plein jour, plonge un bout d’amorce non développée dans le fixateur et lance. Arrête quand elle devient transparente.</p>
+<div class="u" id="cT">0:00</div><p id="cR" role="status" style="min-height:3em;margin-top:8px"></p>
+<button class="k" id="cB">Lancer le test</button><button id="cU" hidden style="margin-top:10px">Utiliser cette durée dans le chrono</button></div>
+<h2>Lis ton négatif</h2><ul id="sos"></ul>
+<p class="s">Fixateur et film usagés : le fixateur contient de l’argent, il va en déchetterie, jamais dans l’évier.</p>
+</div></section>
+</div>
+<style>
+nav{border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px max(10px,calc(50vw - 360px));background:#fff}
+nav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;min-height:46px;display:grid;place-items:center;border-radius:99px}nav [aria-current]{background:var(--ink);color:#fff}
+</style>
+<nav aria-label="Écrans"><a href="#prepa">Prépa</a><a href="#chrono">Chrono</a><a href="#carnet">Carnet</a><a href="#sos">SOS</a></nav>
+
+<script src="three.min.js"></script>
+<script src="tank3d.js"></script>
+<script type="module">
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const line='stroke="#111" stroke-width="3" stroke-linejoin="round"';
+const pat=(h,n)=>`<svg viewBox="0 0 90 100" aria-hidden="true"><path d="M20 ${94-h}h50l-4 ${h}H24z" fill="#111"/><path d="M14 ${84-h}h62v12H14z" fill="#ff5436" ${line}/><path d="M36 ${74-h}h18v10H36z" fill="#fff" ${line}/>${Array.from({length:n},(_,k)=>`<path d="M32 ${100-h+k*18}h26" stroke="#fff" stroke-width="4"/>`).join('')}</svg>`;
+// [id, nom, dessin, [[libellé, ml, nb films]], conseil]
+const TANKS=[
+['lomo','Lomo Daylight',`<svg viewBox="0 0 90 100" aria-hidden="true"><path d="M20 44h50v50H20z" fill="#111"/><path d="M14 32h62v14H14z" fill="#ff5436" ${line}/><path d="M36 14h18v18H36z" fill="#ff5436" ${line}/><path d="M45 14V6h26v10" fill="none" ${line}/><circle cx="71" cy="19" r="5" fill="#111"/></svg>`,[['1 film 35 mm',350,1]],'Se charge en plein jour. Coupe l’amorce bien droite, entre deux perforations. Tourne sans forcer : si ça grince, arrête et vérifie l’interrupteur rouge.'],
+['pat2','Paterson 2 spires',pat(58,2),[['1 film 35 mm',290,1],['2 films 35 mm',580,2],['1 film 120',500,1]],'Se charge dans le noir total ou en manchon. Garde toujours l’axe central, c’est lui qui bloque la lumière. Pour un seul film, mets-le en bas et laisse la spire vide au-dessus.'],
+['pat1','Paterson 1 spire',pat(40,1),[['1 film 35 mm',290,1]],'Se charge dans le noir total ou en manchon. Garde toujours l’axe central, c’est lui qui bloque la lumière.'],
+['pat3','Paterson 3 spires',pat(70,3),[['1 film 35 mm',290,1],['2 films 35 mm',580,2],['3 films 35 mm',870,3],['1 film 120',500,1],['2 films 120',1000,2]],'Se charge dans le noir total ou en manchon. Garde toujours l’axe central et les spires vides au-dessus.'],
+['jobo','Jobo 1520',pat(58,2),[['2 films 35 mm',485,2],['1 film 35 mm',485,1]],'Volume pour l’agitation par retournement. Se charge dans le noir total.'],
+['x','Autre cuve',`<svg viewBox="0 0 90 100" aria-hidden="true"><path d="M20 40h50v54H20z" fill="none" ${line} stroke-dasharray="7 6"/><path d="M45 56v22M34 67h22" ${line}/></svg>`,[['1 film',300,1],['2 films',600,2]],'Lis le volume minimum sous la cuve ou dans la notice, puis saisis-le.']];
+const FILMS=[
+['lucky','Lucky SHD 400',450,'Temps publié sur Digitaltruth pour la SHD 400. Pour la « New SHD 400 », c’est un simple point de départ.'],
+['hp5','Ilford HP5+',390,'Temps de ta fiche, à 400 ISO.'],
+['fp4','Ilford FP4+',255,'Temps de ta fiche, à 125 ISO.'],
+['d400','Ilford Delta 400',420,'Temps publié sur Silverlog, à 400 ISO. Ta fiche disait 9 min.'],
+['autre','Autre film',420,'Cherche le temps exact de ton duo film et révélateur sur digitaltruth.com, puis saisis-le.']];
+const SOS=[
+['#111','#111','Tout noir, bords compris','Le film a vu la lumière, souvent au chargement. Irrécupérable.'],
+['#f3efe6','#f3efe6','Transparent, sans numéros','Fixateur versé avant le révélateur, ou révélateur mort. Teste une amorce dans chaque bain.'],
+['#f3efe6','#111','Transparent, avec numéros','Le développement a marché, mais le film n’a pas été exposé. Il s’est sûrement décroché dans l’appareil.'],
+['#c9bfd0','#6b6170','Laiteux, argenté ou violacé','Fixage trop court ou fixateur usé. Souvent rattrapable : choisis « Refixer » dans Prépa, avec un fixateur neuf.'],
+['#d8d4cc','#8a8a8a','Pâle, numéros pâles aussi','Sous-développé : bain trop froid, trop court, trop dilué ou révélateur vieux.'],
+['#d8d4cc','#111','Pâle, numéros bien noirs','Sous-exposé à la prise de vue. Vérifie l’ISO réglé et la cellule.'],
+['repeating-linear-gradient(#111,#ddd 14px)','#111','Bandes ou taches','Film collé dans la spire, pas assez de liquide ou agitation irrégulière.']];
+const KEY='cuvee-1';
+let S={tank:'lomo',load:0,vol:350,mode:'dev',film:'lucky',devp:'ilfosol',dil:9,stop:'ilfostop',name:'',base:450,temp:20,fix:300,memo:'',rate:'',voice:false,chk:[],i:0,acc:0,start:0,on:false};
+let R=[];
+const tank=()=>TANKS.find(t=>t[0]===S.tank)||TANKS[0], load=()=>tank()[3][S.load]||tank()[3][0];
+const films=()=>[...FILMS.slice(0,-1),...R.map(r=>['r'+r.id,r.nom,r.base,'Ta recette.',r]),FILMS.at(-1)];
+const film=()=>films().find(f=>f[0]===S.film)||['?',S.name||'Ta recette',S.base,''];
+const filmName=()=>S.film==='autre'?(S.name||'Autre film'):film()[1];
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const devTime=()=>Math.round(S.base*Math.exp(-.085*(S.temp-20))/5)*5;
+const how=()=>'Retourne la cuve';
+const D3=window.Tank3D?.($('c3'),{});if(!D3)$('c3').hidden=true;let k3='';
+const pose=p=>D3?.pose(p);
+const steps=()=>{const end=[
+{n:'Fixer',c:'fix',d:S.fix,a:1,t:'Verse le fixateur',e:'Reverse le fixateur dans sa bouteille étiquetée.'},
+{n:'Rincer',c:'rinse',d:600,t:'Rince à l’eau',e:'Vide l’eau. Le film ne craint plus la lumière.'},
+{n:'Mouiller',c:'wet',d:60,t:'Verse l’agent mouillant',e:'Ne rince pas. Suspends le film, une pince en bas.'}];
+return S.mode==='refix'?end:[{n:'Révéler',c:'dev',d:devTime(),a:1,drain:1,t:'Verse le révélateur',e:'Cuve vidée ? Passe vite à l’arrêt.'},
+S.stop==='eau'?{n:'Arrêter',c:'stop',d:60,k:1,t:'Remplis d’eau à 20 °C',e:'Vide l’eau.'}:{n:'Arrêter',c:'stop',d:60,a:1,t:'Verse le bain d’arrêt',e:'Vide le bain d’arrêt.'},...end]};
+const elapsed=()=>(S.acc+(S.on?Date.now()-S.start:0))/1000,busy=()=>S.on||S.acc>0,lockd=()=>S.i>0||busy();
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const phase=(p,e)=>e>=p.d?'fin':p.drain&&e>=p.d-10?'vide':p.k||(p.a&&e%60<10)?'agite':'repos';
+
+let ac,last='';
+const beep=l=>{if(!ac)return;let t=ac.currentTime+.02;for(const[f,d]of l){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.setValueAtTime(0,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);t+=d+.08}};
+const SND={agite:[[1050,.14],[1050,.14]],repos:[[520,.16]],vide:[[1300,.1],[1300,.1],[1300,.1],[1300,.1]],fin:[[900,.4],[900,.4],[1300,.7]]};
+const speak=t=>{if(!S.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u)}catch{}};
+const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}};
+const ml=x=>String(Math.round(x*2)/2).replace('.',',');
+
+$('tanks').innerHTML=TANKS.map(t=>`<button type="button" data-t="${t[0]}">${t[2]}${t[1]}</button>`).join('');
+$('sos').innerHTML=SOS.map(([a,b,h,p])=>`<li><svg viewBox="0 0 104 76" aria-hidden="true"><foreignObject width="104" height="76"><div style="height:76px;background:${b==='#111'?'#e9e4da':a};border:2px solid #111;border-radius:4px;padding:13px 6px;position:relative"><div style="height:46px;background:${a};border:1px solid #777"></div><div style="position:absolute;top:0;left:8px;font:700 10px sans-serif;color:${h.includes('sans')||h.includes('Tout')?'transparent':b}">12 &nbsp; 12A</div></div></foreignObject></svg><div><h3>${h}</h3><p>${p}</p></div></li>`).join('');
+
+const setup=()=>{
+ const T=tank(),dev=S.mode==='dev',ae=document.activeElement;
+ for(const b of $('tanks').children)b.setAttribute('aria-pressed',b.dataset.t===S.tank);
+ $('load').innerHTML=T[3].map((l,k)=>`<option value="${k}">${l[0]}</option>`).join('');
+ $('film').innerHTML=films().map(f=>`<option value="${esc(f[0])}">${esc(f[1])}</option>`).join('');
+ for(const k of['load','vol','mode','film','devp','stop','dil','name','temp','memo'])if(ae!==$(k)||$(k).tagName==='SELECT')$(k).value=S[k];
+ if(ae!==$('mn'))$('mn').value=Math.floor(S.base/60);if(ae!==$('sc'))$('sc').value=S.base%60;
+ for(const d of document.querySelectorAll('.d'))d.hidden=!dev;
+ $('dilBox').hidden=!dev||S.devp!=='x';$('nameBox').hidden=!dev||S.film!=='autre';$('keepR').hidden=S.film!=='autre';
+ $('cfg').disabled=lockd();$('lockmsg').hidden=!lockd();
+ $('tip').textContent=(S.vol<load()[1]?`Attention, il faut au moins ${load()[1]} ml ici. `:'')+T[4];
+ const deg=String(S.temp).replace('.',',')+' °C';$('tv').textContent=deg;
+ $('src').textContent=S.devp==='ilfosol'||film()[4]?film()[3]:'Ces temps valent pour l’Ilfosol 3. Avec ce révélateur, cherche le tien sur digitaltruth.com et saisis-le ici.';
+ $('tnote').textContent=S.temp>20?`Durée ajustée : ${fmt(devTime())}. C’est une estimation, 20 °C reste le plus sûr.`:`Durée : ${fmt(devTime())}.`;
+ const M=[...(dev?[['Révélateur',S.dil,'dev']]:[]),...(dev&&S.stop!=='eau'?[['Arrêt',19,'stop']]:[]),['Fixateur',4,'fix']];
+ $('mix').innerHTML=M.map(([n,q,c])=>`<li><i style="height:${Math.max(4,58/(q+1)*1.7)}%;background:var(--${c})"></i><div><b>${n}</b><span>1+${q}</span><strong class="u">${ml(S.vol/(q+1))} ml</strong><span>+ ${ml(S.vol-S.vol/(q+1))} ml d’eau</span></div></li>`).join('');
+ const C=[S.tank==='lomo'||!dev?'Cuve et spire bien sèches':'Noir total ou manchon prêt, spire bien sèche',...(dev?['Amorce testée dans le révélateur']:[]),'Amorce testée dans le fixateur',`Bains à ${deg}, vérifiés au thermomètre`,'Bains rangés dans l’ordre','Téléphone en mode sonore, au sec'];
+ $('chk').innerHTML=C.map((t,k)=>`<li><label><input type="checkbox" id="c${k}" ${S.chk.includes(k)?'checked':''}>${t}</label></li>`).join('');
+ $('voice').textContent=S.voice?'Voix active':'Voix coupée';$('voice').setAttribute('aria-pressed',S.voice);
+ for(const b of $('stars').children)b.setAttribute('aria-pressed',b.dataset.r===S.rate);
+ const n3=S.tank==='pat3'?3:S.tank==='pat2'||S.tank==='jobo'?2:1;if(n3+S.tank!==k3){k3=n3+S.tank;D3?.kind(n3,S.tank==='lomo')}
+ draw()};
+let sig='';
+const draw=()=>{
+ const P=steps();if(S.i>P.length)S.i=P.length;
+ const q=JSON.stringify([S.i,P.map(p=>p.n)]);
+ if(q!==sig){sig=q;$('steps').innerHTML=P.map((p,k)=>`<button data-k="${k}" class="${k===S.i?'now':k<S.i?'past':''}" ${k===S.i?'aria-current="step"':''}>${p.n}</button>`).join('')}
+ const p=P[S.i],end=!p;$('go').hidden=$('next').hidden=end;$('note').hidden=!end;
+ if(end){pose('rest');document.body.classList.remove('spin');$('clock').textContent='fini';$('liq').style.setProperty('--c','var(--wet)');$('liq').style.transform='translateY(62%)';$('say').textContent='C’est dans la boîte';$('sub').textContent='Laisse sécher quelques heures, sans poussière.';return}
+ const e=elapsed(),f=phase(p,e),b=busy();
+ $('liq').style.setProperty('--c',`var(--${p.c})`);$('liq').style.transform=`translateY(${Math.min(94,8+86*e/p.d)}%)`;
+ $('clock').textContent=f==='fin'?'+'+fmt(Math.floor(e-p.d)):fmt(p.d-e);
+ $('go').textContent=S.on?'Pause':b?'Reprendre':'C’est versé, go';$('next').textContent=S.i===P.length-1?'Terminer':'Suivant';
+ let a=p.t,u=(S.i===0?(S.mode==='dev'?filmName():'Refixage')+', '+S.vol+' ml. ':'')+'Lance dès que tu as versé.';
+ if(b){
+  if(f==='fin'){a='Terminé';u=p.e}
+  else if(f==='vide'){a='Vide maintenant';u='Le révélateur agit tant que la cuve n’est pas vide.'}
+  else if(f==='agite'){a=p.k?'Agite':how();u=p.k?'Vide à 30 s, remplis d’eau propre et recommence.':`Doucement, encore ${10-Math.floor(e%60)} s.`+(e<60?' Puis tape la cuve pour chasser les bulles.':'')}
+  else{const n=60-Math.floor(e%60);a=p.a?'Laisse reposer':p.c==='rinse'?'Laisse couler l’eau':'Laisse agir';u=p.a&&e+n<p.d-(p.drain?10:0)?`Agitation dans ${n} s.`:p.c==='rinse'?'Garde-la vers 20 °C.':'Plus d’agitation pour ce bain.'}
+  if(!S.on){a='En pause';u='Attention, le bain continue d’agir.'}}
+ if($('say').textContent!==a)$('say').textContent=a;if($('sub').textContent!==u)$('sub').textContent=u;
+ document.body.classList.toggle('spin',S.on&&f==='agite');pose(S.on&&f==='agite'?'flip':S.on&&(f==='vide'||f==='fin')?'pour':'rest');
+ if(S.on&&S.i+f!==last){last=S.i+f;beep(SND[f]);speak(f==='fin'?a+'. '+u:a)}};
+const go=k=>{Object.assign(S,{i:k,acc:0,start:0,on:false});last='';keep();setup()};
+const twice=(b,txt,fn)=>{if(b.dataset.w){b.textContent=b.dataset.w;delete b.dataset.w;fn()}else{b.dataset.w=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.dataset.w){b.textContent=b.dataset.w;delete b.dataset.w}},3000)}};
+
+const V=['prepa','chrono','carnet','sos'];
+const route=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:lockd()?'chrono':'prepa';for(const x of V)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')};
+const open=v=>{location.hash=v;for(const x of V)$('v-'+x).hidden=x!==v;setTimeout(route)};
+addEventListener('hashchange',route);
+
+$('go').onclick=()=>{wake();if(S.on){S.acc+=Date.now()-S.start;S.on=false}else{S.start=Date.now();S.on=true}last='';keep();setup()};
+let skip=0;
+$('next').onclick=()=>{const p=steps()[S.i];if(busy()&&elapsed()<p.d&&Date.now()>skip){skip=Date.now()+4000;$('warn').hidden=false;setTimeout(()=>$('warn').hidden=true,4000);return}skip=0;$('warn').hidden=true;go(S.i+1)};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b&&!busy())go(+b.dataset.k)};
+$('reset').onclick=()=>twice($('reset'),'Confirmer ?',()=>{S.chk=[];go(0)});
+$('ready').onclick=()=>open('chrono');$('note').onclick=()=>open('carnet');
+$('voice').onclick=()=>{S.voice=!S.voice;keep();wake();beep(SND.agite);speak('Voix active');setup()};
+$('tanks').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tank=b.dataset.t;S.load=0;S.vol=load()[1];keep();setup()};
+const num=(v,a,b,d)=>{v=parseFloat(v);return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+const on=(k,ev,fn)=>$(k).addEventListener(ev,e=>{fn(e.target.value);keep();setup()});
+on('load','change',v=>{S.load=+v;S.vol=load()[1]});on('vol','input',v=>S.vol=num(v,100,3000,S.vol));
+on('mode','change',v=>{S.mode=v;S.chk=[]});on('stop','change',v=>S.stop=v);
+on('film','change',v=>{S.film=v;const f=film();S.base=f[2];if(f[4]){S.devp=f[4].devp;S.dil=f[4].dil}});
+on('devp','change',v=>{S.devp=v;S.dil=v==='hc'?31:9});on('dil','input',v=>S.dil=Math.round(num(v,0,200,9)));
+on('temp','input',v=>S.temp=+v);on('name','input',v=>S.name=v);$('memo').oninput=e=>{S.memo=e.target.value;keep()};
+for(const k of['mn','sc'])on(k,'input',()=>S.base=Math.max(30,Math.round(num($('mn').value,0,60,0)*60+num($('sc').value,0,59,0))));
+for(const k of['vol','mn','sc','dil'])$(k).addEventListener('blur',()=>setTimeout(setup));
+$('chk').onchange=e=>{const k=+e.target.id.slice(1);S.chk=e.target.checked?[...S.chk,k]:S.chk.filter(x=>x!==k);keep()};
+$('stars').onclick=e=>{const b=e.target.closest('button');if(b){S.rate=S.rate===b.dataset.r?'':b.dataset.r;keep();setup()}};
+
+let c0=0,cv=0;
+const clip=()=>{$('cT').textContent=fmt(Math.floor((Date.now()-c0)/1000))};
+$('cB').onclick=()=>{if(!c0){c0=Date.now();$('cB').textContent='Transparente, stop';$('cR').textContent='';$('cU').hidden=true;return}
+ cv=Math.round((Date.now()-c0)/1000);clip();c0=0;$('cB').textContent='Refaire le test';const bad=cv>150;
+ $('cR').textContent=bad?'Trop lent. Change de fixateur avant d’y mettre un film.':`Fixateur bon. Fixe au moins ${fmt(cv*2)}, le chrono garde ${fmt(Math.max(300,cv*2))} par sécurité.`;$('cU').hidden=bad||lockd()};
+$('cU').onclick=()=>{S.fix=Math.max(300,cv*2);keep();setup();$('cU').hidden=true;$('cR').textContent='C’est réglé.'};
+setInterval(()=>{if(S.on)draw();if(c0)clip()},200);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.on){wake();draw()}});
+
+// Carnet partagé avec le compte
+let db=null,B=null;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const day=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)},age=s=>Math.max(0,Math.round((day(today())-day(s))/864e5));
+const tell=t=>$('msg').textContent=t;
+const bottles=()=>{const b=B||{};for(const[k,v]of[['dOpen',b.dev],['fMix',b.fix]])if(document.activeElement!==$(k))$(k).value=v||'';
+ const left=Math.max(0,500-(b.ml||0)),each=S.vol/(S.dil+1);
+ $('dN').textContent=b.dev?age(b.dev)+' j':'–';$('dS').textContent=!b.dev?'Note la date d’ouverture.':S.devp==='ilfosol'&&age(b.dev)>120?'Plus de 4 mois : teste-le ou remplace-le.':`Encore environ ${Math.floor(left/each)} cuves.`;
+ $('fN').textContent=b.fix?(b.n||0)+' film'+((b.n||0)>1?'s':''):'–';$('fS').textContent=b.fix?`Mélange de ${age(b.fix)} j. Teste avant chaque film.`:'Note la date du mélange.'};
+const putB=async x=>{if(!db||!B){tell('Le carnet n’est pas chargé, rien n’est enregistré.');bottles();return}const n={...B,...x};try{await db.doc('labo/flacons').set(n);B=n}catch{tell('Échec de l’enregistrement des flacons.')}bottles()};
+$('dOpen').onchange=e=>putB({dev:e.target.value,ml:0});$('fMix').onchange=e=>putB({fix:e.target.value,n:0});
+$('keepR').onclick=async()=>{const nom=S.name.trim();if(!nom){$('rmsg').textContent='Donne d’abord un nom au film.';return}if(!db){$('rmsg').textContent='Carnet indisponible, recette non gardée.';return}
+ const id='r'+Date.now();try{await db.doc('recettes/'+id).set({nom,base:S.base,devp:S.devp,dil:S.dil});$('rmsg').textContent='Recette gardée dans la liste des pellicules.'}catch{$('rmsg').textContent='Échec, réessaie.'}};
+$('save').onclick=async()=>{if(!db){tell('Carnet indisponible ici. Ouvre la page connecté à ton compte.');return}const b=$('save'),at=Date.now(),dev=S.mode==='dev';b.disabled=true;
+ try{await db.doc('journal/j'+at).set({at,jour:today(),mode:S.mode,film:dev?filmName():'Refixage',temps:dev?devTime():S.fix,temp:S.temp,vol:S.vol,cuve:tank()[1],avis:S.rate,note:S.memo.trim()});
+ S.memo=S.rate='';$('memo').value='';keep();setup();tell('Enregistré.');if(B)await putB({n:(B.n||0)+load()[2],ml:(B.ml||0)+(dev?S.vol/(S.dil+1):0)})}catch{tell('Échec. Ta note est toujours là, réessaie.')}b.disabled=false};
+$('log').onclick=e=>{const b=e.target.closest('button');if(b)twice(b,'Confirmer ?',async()=>{try{await db.doc('journal/'+b.dataset.id).delete()}catch{tell('Suppression impossible.')}})};
+const list=q=>{$('log').innerHTML=q.docs.map(d=>{const x=d.data();return`<li><div><h3>${esc(x.film)}${x.avis?' · '+esc(x.avis):''}</h3><span class="s">${esc(day(x.jour||today()).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}, ${x.mode==='dev'?'révélé':'fixé'} ${esc(fmt(+x.temps||0))} à ${esc(x.temp)} °C, ${esc(x.cuve)}, ${esc(x.vol)} ml</span></div><button data-id="${esc(d.id)}">Effacer</button>${x.note?`<p>${esc(x.note)}</p>`:''}</li>`}).join('')};
+const localDb=()=>{const K='cuvee-carnet';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')}catch{}
+ const subs=[],snap=k=>({id:k.split('/')[1],exists:k in m,data:()=>m[k],metadata:{fromCache:false}});
+ const put=()=>{localStorage.setItem(K,JSON.stringify(m));subs.forEach(f=>f())};
+ const sub=f=>{subs.push(f);f()};
+ return{all:()=>m,load:x=>{m={...m,...x};put()},doc:k=>({set:async v=>{m[k]={...v};put()},delete:async()=>{delete m[k];put()},onSnapshot:f=>sub(()=>f(snap(k)))}),
+ collection:c=>{const q={orderBy:()=>q,limit:()=>q,onSnapshot:f=>sub(()=>f({docs:Object.keys(m).filter(k=>k.startsWith(c+'/')).sort().reverse().map(snap)}))};return q}}};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db.all())],{type:'application/json'}));a.download='cel-carnet-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('imp').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text()),ok={};for(const k in x)if(/^(journal|recettes|labo)\/\w+$/.test(k)&&x[k]&&typeof x[k]==='object')ok[k]=x[k];if(!Object.keys(ok).length)throw 0;db.load(ok);tell('Carnet importé.')}catch{tell('Ce fichier n’est pas une sauvegarde Cel.')}e.target.value=''};
+const connect=async()=>{const slow=setTimeout(()=>tell('Le carnet met du temps à répondre. Le chrono marche quand même.'),10000);
+ if(!window.claude){db=localDb();$('bak').hidden=false}else try{db=await window.claude.use?.('db')||null}catch{}
+ if(!db){clearTimeout(slow);tell('Carnet indisponible ici. Le chrono marche quand même.');return}
+ const bad=()=>{clearTimeout(slow);tell('Carnet injoignable pour le moment.')};
+ db.doc('labo/flacons').onSnapshot(s=>{if(s.exists)B={...s.data()};else if(!s.metadata?.fromCache)B={};bottles()},bad);
+ db.collection('recettes').onSnapshot(q=>{R=q.docs.map(d=>({id:d.id,...d.data()}));setup()},()=>{});
+ db.collection('journal').orderBy('at','desc').limit(100).onSnapshot(q=>{clearTimeout(slow);list(q);if(!q.docs.length)tell('Ton premier développement apparaîtra ici.');else if($('msg').textContent.startsWith('Chargement'))tell('')},bad)};
+const boot=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}if(d&&d.film)Object.assign(S,d);setup();bottles();route();connect()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+if(!window.claude&&location.protocol==='https:')navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

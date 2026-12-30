@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cel, présentation</title>
+<meta name="claude:search" content="Page de présentation de Cel, une appli pour développer ses pellicules noir et blanc à la maison. Une cuve en 3D s’ouvre au défilement, les cinq bains se choisissent en couleur et un curseur calcule les mélanges. Grands aplats jaune, rouge, bleu et rose, typographie noire très large. Aussi : landing page, site vitrine d’application photo argentique.">
+<meta name="description" content="Cel guide le développement de tes pellicules noir et blanc, bain par bain.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap">
+<style>
+:root{--ink:#111;--dev:#ff5436;--stop:#ffd21f;--fix:#7da2ff;--rinse:#a5e6f2;--wet:#ffb0d0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3,.u{font-family:Unbounded,"Arial Black",sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.045em;margin:0}
+h2{font-size:clamp(34px,7.600vw,84px);text-wrap:balance}h3{font-size:20px;letter-spacing:-.02em;line-height:1.15}
+p{margin:0;max-width:52ch}.l{font-size:clamp(17px,2vw,21px)}
+.w{max-width:1240px;margin:auto;padding:0 max(18px,4vw)}.sec{padding:clamp(72px,11vw,150px) 0}
+a.b{display:inline-grid;place-items:center;min-height:58px;padding:0 28px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:18px;text-decoration:none;border:2px solid var(--ink)}
+:focus-visible{outline:3px solid #2456ff;outline-offset:3px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{position:absolute;inset:0 0 auto;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:16px max(18px,4vw)}
+#top a{color:var(--ink);font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center}#top svg{width:46px;height:46px}
+#stage{height:280vh;background:var(--stop)}
+#pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#word{position:absolute;top:clamp(64px,10vh,110px);left:0;right:0;text-align:center;font-size:min(43vw,50vh);letter-spacing:-.085em;line-height:.8}
+#c3{position:absolute;left:0;top:27%;width:100%;height:56%}
+#pitch{position:absolute;left:0;right:0;bottom:max(24px,4vh);display:flex;gap:18px 40px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+#pitch p{font-weight:500;max-width:25ch;font-size:clamp(19px,2.300vw,28px);line-height:1.25}
+#parts{position:absolute;inset:0;margin:0;padding:0;list-style:none;opacity:0;pointer-events:none}
+#parts li{position:absolute;width:min(40vw,300px)}#parts li:nth-child(odd){left:max(18px,7vw)}#parts li:nth-child(even){right:max(18px,7vw);text-align:right}
+#parts span{font-size:15px;line-height:1.35;display:block;margin-top:5px}
+@media(max-width:600px){#parts li{width:27vw}#parts li:nth-child(odd){left:14px}#parts li:nth-child(even){right:14px}#parts li:nth-child(2){top:17%!important}#parts li:nth-child(4){top:87%!important;width:60vw}#parts h3{font-size:15px}#parts span{font-size:13px}}
+</style>
+<nav id="top"><a href="#stage" aria-label="Cel, haut de page"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M52.5 17.2A25 25 0 1 0 52.5 46.8" fill="none" stroke="#111" stroke-width="11"/><path d="M32 18c5.500 7 9 11.500 9 16a9 9 0 0 1-18 0c0-4.500 3.500-9 9-16z" fill="#ff5436"/><circle cx="57" cy="32" r="4.500" fill="#111"/></svg></a><a href="app.html">Ouvrir l’appli</a></nav>
+<div id="stage"><div id="pin">
+<h1 id="word">cel</h1>
+<canvas id="c3" role="img" aria-label="Cuve de développement en 3D qui s’ouvre au défilement"></canvas>
+<ul id="parts">
+<li style="top:15%"><h3>La manivelle</h3><span>Charge le film sans chambre noire.</span></li>
+<li style="top:31%"><h3>Le couvercle</h3><span>Étanche, pour retourner la cuve.</span></li>
+<li style="top:49%"><h3>La spire</h3><span>Garde chaque tour de film séparé.</span></li>
+<li style="top:69%"><h3>La cuve</h3><span>Cinq bains s’y succèdent. L’appli les minute.</span></li></ul>
+<div id="pitch" class="w"><p>Développe tes pellicules noir et blanc sans les cramer.</p><a class="b" href="app.html">Lancer cel</a></div>
+</div></div>
+
+<style>
+#bains{background:var(--c,var(--dev));transition:background .35s}
+#bg{display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,.85fr);gap:40px clamp(30px,7vw,110px);align-items:center}
+#tabs{display:grid;margin:34px 0 0;border-top:3px solid var(--ink)}
+#tabs button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:13px 0;border-bottom:3px solid var(--ink);font:700 clamp(20px,2.700vw,32px)/1.15 Unbounded,"Arial Black",sans-serif;letter-spacing:-.03em}
+#tabs button:focus-visible{outline:3px solid #fff}#tabs span{display:none;grid-column:1/-1;font:500 17px/1.4 Figtree,sans-serif;letter-spacing:0;max-width:44ch}#tabs [aria-pressed=true] span{display:block}
+#ph{width:min(100%,330px);aspect-ratio:9/18.500;margin:auto;border:11px solid var(--ink);border-radius:52px;background:#fff;position:relative;overflow:hidden;display:grid;align-content:center;text-align:center;isolation:isolate;container-type:inline-size}
+#pl{position:absolute;inset:0;z-index:-1;transform:translateY(46%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}#pl i{position:absolute;inset:18px 0 0;background:var(--c,var(--dev));transition:background .35s}
+#pl svg{position:absolute;width:200%;height:19px;left:0;fill:var(--c,var(--dev));animation:w 3s linear infinite}@keyframes w{to{transform:translateX(-50%)}}
+#ph .u{font-size:27cqw}#ph b{font:700 7.500cqw/1.1 Unbounded,"Arial Black",sans-serif;margin-top:12px;letter-spacing:-.02em}#c4{width:100%;height:34cqh;height:46cqw;display:block}
+@media(max-width:760px){#bg{grid-template-columns:minmax(0,1fr)}#ph{width:min(76%,290px)}}
+</style>
+<section class="sec" id="bains"><div class="w" id="bg">
+<div><h2>Ton écran est la cuve</h2><p class="l" style="margin-top:20px">Une couleur par bain. Le niveau descend avec le temps, et la cuve te montre quand la retourner.</p><div id="tabs"></div></div>
+<div id="ph" aria-hidden="true"><div id="pl"><svg viewBox="0 0 800 19" preserveAspectRatio="none"><path d="M0 10Q50 -7 100 10T200 10T300 10T400 10T500 10T600 10T700 10T800 10V19H0z"/></svg><i></i></div><canvas id="c4"></canvas><div class="u" id="pt">4:12</div><b id="ps">Retourne la cuve</b></div>
+</div></section>
+
+<style>
+#mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3vw,36px);margin-top:40px}
+.t{border:3px solid var(--ink);border-radius:8px 8px 80px 80px;height:clamp(290px,40vw,460px);position:relative;overflow:hidden;text-align:center;padding:clamp(16px,3vw,34px) 6px}
+.t i{position:absolute;inset:auto 0 0;border-top:3px solid var(--ink)}.t div{position:relative}.t .u{display:block;font-size:clamp(23px,5.200vw,62px);margin:10px 0 6px}
+#vol{width:100%;height:48px;accent-color:var(--ink);margin-top:10px}#vr{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+#vr button{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border-radius:99px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}#vr [aria-pressed=true]{background:var(--ink);color:#fff}
+</style>
+<section class="sec"><div class="w">
+<h2>Les bons millilitres, sans calculer</h2>
+<div id="vr"></div>
+<label for="vol" style="display:block;font-weight:700;margin-top:24px">Volume de la cuve : <span id="vt"></span></label><input id="vol" type="range" min="250" max="1000" step="10" value="350">
+<div id="mg"></div>
+<p style="margin-top:22px">Exemple avec Ilfosol 3, Ilfostop et Rapid Fixer. L’appli accepte aussi le HC-110 et tes propres dilutions.</p>
+</div></section>
+
+<style>
+#sos{background:var(--fix)}#sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:46px}
+#sg svg{width:100%;display:block;margin-bottom:14px}@media(max-width:820px){#sg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="sec" id="sos"><div class="w">
+<h2>Un négatif raté parle. On te traduit.</h2><div id="sg"></div>
+</div></section>
+
+<style>
+#more{background:var(--wet)}#ml{list-style:none;margin:44px 0 0;padding:0;columns:2;column-gap:60px}#ml li{break-inside:avoid;border-top:3px solid var(--ink);padding:18px 0 26px}#ml p{margin-top:6px}
+@media(max-width:700px){#ml{columns:1}}
+</style>
+<section class="sec" id="more"><div class="w">
+<h2>Pensé pour des mains mouillées</h2>
+<ul id="ml">
+<li><h3>Bips et voix</h3><p>Agiter, reposer, vider : tu l’entends, sans toucher l’écran.</p></li>
+<li><h3>Test du fixateur</h3><p>Chronomètre un bout d’amorce avant de risquer ton film.</p></li>
+<li><h3>Six cuves prêtes</h3><p>Lomo Daylight, Paterson 1, 2 et 3 spires, Jobo 1520, ou la tienne.</p></li>
+<li><h3>Carnet</h3><p>Film, temps, température, note : tu sais refaire ce qui a marché.</p></li>
+<li><h3>Flacons suivis</h3><p>L’âge du révélateur et le nombre de films passés dans le fixateur.</p></li>
+<li><h3>Tes recettes</h3><p>Enregistre le temps de chaque film que tu essaies.</p></li>
+</ul></div></section>
+
+<style>
+#end{background:var(--dev);text-align:center;overflow:hidden}#end p{margin:22px auto 34px}#end .b+.b{background:none;color:var(--ink)}
+#big{font-size:min(48vw,760px);letter-spacing:-.085em;line-height:.72;margin:clamp(60px,9vw,120px) 0 -.090em;white-space:nowrap}
+</style>
+<footer class="sec" id="end" style="padding-bottom:0"><div class="w">
+<h2>Le bain est à 20 °C</h2><p class="l">Gratuit et sans inscription. Ajoute Cel à ton écran d’accueil pour l’ouvrir comme une appli.</p>
+<a class="b" href="app.html">Lancer cel</a> <a class="b" id="gh" hidden>Voir le code</a></div>
+<div id="big" class="u" aria-hidden="true">cel</div></footer>
+
+<script src="three.min.js"></script>
+<script src="tank3d.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const hero=window.Tank3D?.($('c3'),{crank:true,idle:true,drag:true}),mini=window.Tank3D?.($('c4'),{});
+const clamp=x=>Math.max(0,Math.min(1,x));
+const roll=()=>{const r=$('stage').getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight)),x=clamp(p*1.500),e=x*x*(3-2*x);
+ hero?.explode(e);$('word').style.transform=`translateY(${-e*60}vh)`;$('pitch').style.opacity=1-clamp(p*5);$('pitch').style.visibility=p>.2?'hidden':'';
+ $('parts').style.opacity=clamp((p-.42)*6);$('c3').style.top=27-e*24+'%';$('c3').style.height=56+e*40+'%'};
+addEventListener('scroll',roll,{passive:true});addEventListener('resize',roll);roll();
+
+const B=[['Révéler','7:30','dev','4:12','Retourne la cuve','L’image apparaît. L’appli rappelle chaque agitation et prévient 10 secondes avant de vider.','flip',38],['Arrêter','1:00','stop','0:41','Laisse reposer','Le révélateur est stoppé net.','rest',28],['Fixer','5:00','fix','1:20','Laisse reposer','Le film ne craint plus la lumière. Le fixateur se garde pour le prochain.','rest',66],['Rincer','10:00','rinse','6:05','Laisse couler l’eau','De l’eau, vers 20 °C.','pour',42],['Mouiller','1:00','wet','0:09','Laisse agir','Une goutte d’agent mouillant contre les traces de séchage.','rest',74]];
+$('tabs').innerHTML=B.map((b,k)=>`<button type="button" data-k="${k}">${b[0]}<em style="font-style:normal">${b[1]}</em><span>${b[5]}</span></button>`).join('');
+const pick=k=>{const b=B[k];$('bains').style.setProperty('--c',`var(--${b[2]})`);$('pt').textContent=b[3];$('ps').textContent=b[4];$('pl').style.transform=`translateY(${b[7]}%)`;mini?.pose(b[6]);[...$('tabs').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===k))};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)};pick(0);
+
+const P=[['Lomo Daylight',350],['Paterson, 1 film',290],['Paterson, 2 films',580]],ml=x=>String(Math.round(x*2)/2).replace('.',',');
+$('vr').innerHTML=P.map(p=>`<button type="button" data-v="${p[1]}">${p[0]}</button>`).join('');
+const mix=()=>{const v=+$('vol').value;$('vt').textContent=v+' ml';for(const b of $('vr').children)b.setAttribute('aria-pressed',+b.dataset.v===v);
+ $('mg').innerHTML=[['Révélateur',9,'dev'],['Arrêt',19,'stop'],['Fixateur',4,'fix']].map(([n,q,c])=>`<div class="t"><i style="height:${100/(q+1)*(1.200+v/1000)}%;background:var(--${c})"></i><div><b>${n}</b><span class="u">${ml(v/(q+1))} ml</span>+ ${ml(v-v/(q+1))} ml d’eau</div></div>`).join('')};
+$('vol').oninput=mix;$('vr').onclick=e=>{const b=e.target.closest('button');if(b){$('vol').value=b.dataset.v;mix()}};mix();
+
+const hill='<path d="M20 98L74 52l34 30 26-20 46 36z"',neg=(bg,sky,land,num)=>`<svg viewBox="0 0 200 150" aria-hidden="true"><rect x="1.500" y="1.500" width="197" height="147" rx="6" fill="${bg}" stroke="#111" stroke-width="3"/>${[0,1,2,3,4,5,6].map(k=>`<rect x="${13+k*26}" y="9" width="14" height="10" rx="2.500" fill="#7da2ff"/><rect x="${13+k*26}" y="131" width="14" height="10" rx="2.500" fill="#7da2ff"/>`).join('')}<rect x="16" y="30" width="168" height="90" fill="${sky}"/><g transform="translate(0 22)">${hill} fill="${land}"/></g><text x="16" y="28" font-size="9" font-weight="700" fill="${num}">12</text></svg>`;
+$('sg').innerHTML=[['#111','#111','#111','#111','Tout noir','Le film a vu la lumière.'],['#efe8d8','#efe8d8','#efe8d8','#efe8d8','Tout transparent','Bains inversés ou révélateur mort.'],['#cfc2d6','#bfb0c8','#c9bbd1','#5b4f63','Laiteux','Fixage trop court. Souvent rattrapable.'],['#efe8d8','#cfc7b6','#e3dbc9','#111','Pâle, numéros noirs','Sous-exposé à la prise de vue.']].map(n=>`<div>${neg(...n.slice(0,4))}<h3>${n[4]}</h3><p>${n[5]}</p></div>`).join('');
+
+// Sur GitHub Pages, retrouve tout seul l'adresse du dépôt
+const g=location.hostname.match(/^([\w-]+)\.github\.io$/);
+if(g){const r=location.pathname.split('/')[1];$('gh').href=`https://github.com/${g[1]}/${r&&!r.includes('.')?r:location.hostname}`;$('gh').hidden=false}
+}
+</script>
+</body>
+</html>
