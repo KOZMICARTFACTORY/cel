@@ -24,7 +24,7 @@
     for (let i = 0, j = 0; i < c[0].length; i++, j += 4) { c[0][i] = d[j]; c[1][i] = d[j + 1]; c[2][i] = d[j + 2]; }
     src = { w: W, h: H, c, y: null };
     const v = $('sPic'), s = Math.min(1, 1400 / Math.max(W, H)); v.width = W * s; v.height = H * s; v.getContext('2d').drawImage(cv, 0, 0, v.width, v.height);
-    src.cv = v; cv.width = 0; spots = []; count2(); const f = window.celInfo?.(); if (f) { $('xA').value = f.film; $('xC').value = [f.bain, f.temps, f.temp].filter(Boolean).join(' · '); }
+    src.cv = v; cv.width = 0; spots = []; count2(); const f = window.celInfo?.(); if (f) { lien = f.lien; $('xW').textContent = lien ? 'Le code et ces textes viennent de la recette réglée dans Prépa. Si la photo vient d’un autre film, change-la d’abord.' : ''; $('xA').value = f.film; $('xC').value = [f.bain, f.temps, f.temp].filter(Boolean).join(' · '); }
     if (quad) P = quad;
     else if (kept && Math.abs(kept.a - W / H) < .02) P = kept.P.map(p => [...p]);
     else { let a = .84, b = a * W / H / 1.5; if (b > .84) { b = .84; a = b * H / W * 1.5; } P = [[.5 - a / 2, .5 - b / 2], [.5 + a / 2, .5 - b / 2], [.5 + a / 2, .5 + b / 2], [.5 - a / 2, .5 + b / 2]]; }
@@ -162,6 +162,11 @@
     } }
     g.putImageData(im, 0, 0); return cv;
   };
+  const logo = g => { g.lineWidth = 11; g.strokeStyle = '#111'; g.stroke(new Path2D('M52.5 17.2A25 25 0 1 0 52.5 46.8')); g.fillStyle = '#ff5436'; const dp = new Path2D('M32 18c5.5 7 9 11.5 9 16a9 9 0 0 1-18 0c0-4.5 3.500-9 9-16z');
+      if (col()) { g.save(); g.clip(dp); [['#54c4ff', 16, 13], ['#ff5fa2', 29, 7], ['#ffd21f', 36, 9]].forEach(([c, y, h]) => { g.fillStyle = c; g.fillRect(20, y, 24, h); }); g.restore(); } else g.fill(dp);
+      g.fillStyle = '#111'; g.beginPath(); g.arc(57, 32, 4.5, 0, 7); g.fill(); };
+  let lien = '';
+  const xLink = () => $('xQ').value === '1' && window.celQr && lien;
   // --- mise en page de l'export
   const BD = { 0: [0, 0, 0], blanc: [.055, .055, .055], film: [.03, .15, .15], carte: [.06, .06, .24] };
   const size = (w, h) => { const k = $('xB').value, m = Math.min(w, h), [a, t, b] = BD[k], v = k === 'film' && h > w; let W = w + 2 * (v ? t : a) * m, H = h + (v ? 2 * a : t + b) * m; const W0 = W, H0 = H, r = val('xR'); if (r) { if (W / H > r) H = W / r; else W = H * r; } return { W, H, W0, H0, m, v, k, x: (W - W0) / 2 + (v ? t : a) * m, y: (H - H0) / 2 + (v ? a : t) * m }; };
@@ -172,11 +177,10 @@
     if (film) { const L = s.v ? o.height : o.width, n = Math.round(L / (s.m * .125)), p = L / n, a = p * .56, b = s.m * .062; g.fillStyle = '#fff'; for (let i = 0; i < n; i++) for (const e of [(s.v ? s.x : s.y) - s.m * .118, (s.v ? s.x + w : s.y + h) + s.m * .056]) { const q = i * p + (p - a) / 2; g.beginPath(); const R = s.v ? [e, q, b, a] : [q, e, a, b]; if (g.roundRect) g.roundRect(...R, s.m * .012); else g.rect(...R); g.fill(); }
     }
     if (s.k === 'carte') {
-      const y = s.y + h, m = s.m, lg = m * .1, room = w - lg - m * .05, fit = (t, f, z) => { do { g.font = f.replace('#', z); z *= .94; } while (g.measureText(t).width > room && z > m * .012); g.fillText(t, s.x, 0); };
+      const y = s.y + h, m = s.m, qr = xLink(), lg = m * .1, qs = qr ? m * .19 : 0, room = w - (qr ? qs : lg) - m * .05, fit = (t, f, z) => { do { g.font = f.replace('#', z); z *= .94; } while (g.measureText(t).width > room && z > m * .012); g.fillText(t, s.x, 0); };
       g.fillStyle = '#111'; g.textBaseline = 'alphabetic'; g.save(); g.translate(0, y + m * .105); fit($('xA').value, '700 #px Unbounded, sans-serif', m * .052); g.translate(0, m * .058); g.fillStyle = '#555'; fit($('xC').value, '500 #px Figtree, sans-serif', m * .036); g.restore();
-      g.save(); g.translate(s.x + w - lg, y + m * .06); g.scale(lg / 62, lg / 62); g.lineWidth = 11; g.strokeStyle = '#111'; g.stroke(new Path2D('M52.5 17.2A25 25 0 1 0 52.5 46.8')); g.fillStyle = '#ff5436'; const dp = new Path2D('M32 18c5.5 7 9 11.5 9 16a9 9 0 0 1-18 0c0-4.5 3.500-9 9-16z');
-      if (col()) { g.save(); g.clip(dp); [['#54c4ff', 16, 13], ['#ff5fa2', 29, 7], ['#ffd21f', 36, 9]].forEach(([c, y, h]) => { g.fillStyle = c; g.fillRect(20, y, 24, h); }); g.restore(); } else g.fill(dp);
-      g.fillStyle = '#111'; g.beginPath(); g.arc(57, 32, 4.5, 0, 7); g.fill(); g.restore();
+      if (qr) { const c = window.celQr(document.createElement('canvas'), qr, qs), n = c.width; g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(s.x + w - n), Math.round(y + m * .025), Math.round(n), Math.round(n)); g.imageSmoothingEnabled = true; }
+      else { g.save(); g.translate(s.x + w - lg, y + m * .06); g.scale(lg / 62, lg / 62); logo(g); g.restore(); }
     }
     return o;
   };
@@ -195,7 +199,7 @@
   const showRaw = v => { raw = v; $('sBA').setAttribute('aria-pressed', v); render(); };
   for (const m of 'CN') $('lk' + m).onclick = e => { const b = e.target.closest('button'); if (b) setLook(+b.dataset.k); };
   for (const i in SL) $(i).oninput = () => { mark(-1); showRaw(false); };
-  for (const i of ['sFmt', 'sKind', 'xR', 'xS', 'xF', 'xA', 'xC']) $(i).oninput = render;
+  for (const i of ['sFmt', 'sKind', 'xR', 'xS', 'xF', 'xA', 'xC', 'xQ']) $(i).oninput = render;
   $('xB').oninput = () => { $('xTxt').hidden = $('xB').value !== 'carte'; render(); };
   const count2 = () => { $('sUndo').disabled = $('sClear').disabled = !spots.length; };
   $('sTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; for (const x of $('sTabs').children) { x.setAttribute('aria-pressed', x === b); $('p-' + x.dataset.t).hidden = x !== b; } $('sBox').classList.toggle('zoom', tab === 'tac'); render(); $('sView2').parentElement.scrollIntoView({ block: 'start' }); if (tab === 'tac') $('sBox').scrollTo($('sBox').clientWidth * .8, 0); };
@@ -223,18 +227,62 @@
       raw = was; b.disabled = false; b.textContent = 'Enregistrer la photo';
       if (!blob) { say('Image trop lourde pour ce téléphone.'); return; }
     }
-    const name = `cel-${day()}-${String(count).padStart(2, '0')}.${blob.type === 'image/png' ? 'png' : 'jpg'}`, f = new File([blob], name, { type: blob.type }); let ok = false;
-    try {
-      if (inClaude) { if (!saver) throw 0; await saver.save({ filename: name, data: blob }); ok = true; }
-      else if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); ok = true; }
-      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); ok = true; }
-    } catch (e) {
-      if (e?.name === 'AbortError') { say('Enregistrement annulé.'); return; }
-      if (e?.name === 'NotAllowedError' && !inClaude) { b.textContent = 'Prête, touche pour enregistrer'; return; }
-      say('Enregistrement impossible ici. Fais une capture d’écran, ou utilise la version GitHub.'); return;
-    }
-    if (ok) { kept = { P: P.map(p => [...p]), a: src.w / src.h }; say(`Photo de ${blob.size_} pixels prête. Pour la vue suivante, ton cadre et tes réglages sont gardés.`); }
+    const r = await give(blob, `cel-${day()}-${String(count).padStart(2, '0')}.${blob.type === 'image/png' ? 'png' : 'jpg'}`);
+    if (r === 'geste') { b.textContent = 'Prête, touche pour enregistrer'; return; }
+    if (r !== 'ok') { say(r); return; }
+    kept = { P: P.map(p => [...p]), a: src.w / src.h }; say(`Photo de ${blob.size_} pixels prête. Pour la vue suivante, ton cadre et tes réglages sont gardés.`);
+    if (!blob.kept_) { blob.kept_ = true; const c = make(900); c.toBlob(v => v && addView(v), 'image/jpeg', .85); }
   };
+  const give = async (blob, name) => { // feuille de partage sur téléphone, téléchargement ailleurs
+    const f = new File([blob], name, { type: blob.type });
+    try {
+      if (inClaude) { if (!saver) throw 0; await saver.save({ filename: name, data: blob }); }
+      else if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] });
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }
+      return 'ok';
+    } catch (e) {
+      if (e?.name === 'AbortError') return 'Enregistrement annulé.';
+      if (e?.name === 'NotAllowedError' && !inClaude) return 'geste';
+      return 'Enregistrement impossible ici. Fais une capture d’écran, ou utilise la version GitHub.';
+    }
+  };
+
+  // --- planche-contact, gardée dans l'appareil
+  const DB = new Promise((ok, no) => { try { const r = indexedDB.open('cel', 1); r.onupgradeneeded = () => r.result.createObjectStore('vues', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = no; } catch (e) { no(e); } });
+  const tx = async (mode, f) => { const d = await DB; return new Promise((ok, no) => { const t = d.transaction('vues', mode), r = f(t.objectStore('vues')); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); }); };
+  let views = [], urls = [], sel = new Set(), sheetBlob = null;
+  const drawViews = () => {
+    urls.forEach(u => URL.revokeObjectURL(u)); urls = []; sheetBlob = null; $('album').hidden = !views.length;
+    $('aG').replaceChildren(...views.map((v, k) => { const b = document.createElement('button'), i = document.createElement('img'), u = URL.createObjectURL(new Blob([v.data], { type: 'image/jpeg' })); urls.push(u); i.src = u; i.alt = ''; b.append(i); b.setAttribute('aria-label', 'Vue ' + (k + 1)); b.setAttribute('aria-pressed', sel.has(v.id)); b.onclick = () => { sel.has(v.id) ? sel.delete(v.id) : sel.add(v.id); b.setAttribute('aria-pressed', sel.has(v.id)); label(); }; return b; })); label();
+  };
+  const label = () => { sheetBlob = null; $('aDel').disabled = !sel.size; $('aGo').textContent = sel.size ? `Créer la planche (${Math.min(36, sel.size)})` : 'Créer la planche'; };
+  const loadViews = async () => { try { views = await tx('readonly', o => o.getAll()); views.sort((a, b) => a.id - b.id); drawViews(); } catch { } };
+  const addView = async v => { try { const data = await v.arrayBuffer(); await tx('readwrite', o => o.put({ id: Date.now(), data })); if (views.length >= 72) await tx('readwrite', o => o.delete(views[0].id)); await loadViews(); } catch { } };
+  $('aT').oninput = () => { sheetBlob = null; };
+  let ask = 0;
+  $('aDel').onclick = async () => { if (Date.now() > ask) { ask = Date.now() + 3000; $('aDel').textContent = 'Confirmer ?'; setTimeout(() => $('aDel').textContent = 'Retirer la sélection', 3000); return; } ask = 0; const ids = [...sel]; try { await tx('readwrite', o => { ids.forEach(i => o.delete(i)); }); sel.clear(); await loadViews(); $('aM').textContent = 'Retirées de la planche.'; } catch { $('aM').textContent = 'Échec, réessaie.'; } };
+  $('aGo').onclick = async () => {
+    const b = $('aGo'); if (!sheetBlob) {
+      b.disabled = true; $('aM').textContent = 'Tirage de la planche…';
+      try {
+        const L = (sel.size ? views.filter(v => sel.has(v.id)) : views).slice(-36), n = L.length, k = n < 3 ? n : n < 5 ? 2 : n < 10 ? 3 : n < 21 ? 4 : 6, rows = Math.ceil(n / k), W = 2400, pad = 90, cw = (W - 2 * pad) / k, gap = cw * .045, iw = cw - 2 * gap, ih = iw / 1.5, hb = cw * .1, rh = ih + 2 * hb, sp = cw * .06, top = 300;
+        const c = document.createElement('canvas'); c.width = W; c.height = Math.round(top + rows * (rh + sp) + pad * .6); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height);
+        g.fillStyle = '#111'; let z = 92; do g.font = `700 ${z}px Unbounded, sans-serif`; while (g.measureText($('aT').value || 'Planche-contact').width > W - 2 * pad - 200 && (z -= 4) > 30); g.fillText($('aT').value || 'Planche-contact', pad, 165); g.font = '500 44px Figtree, sans-serif'; g.fillStyle = '#555'; g.fillText(`${n} vue${n > 1 ? 's' : ''}, ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`, pad, 235);
+        g.save(); g.translate(W - pad - 140, 70); g.scale(2.2, 2.2); logo(g); g.restore();
+        for (let i = 0; i < n; i++) {
+          const r = Math.floor(i / k), x = pad + (i % k) * cw, y = top + r * (rh + sp); g.fillStyle = '#111'; g.fillRect(x - 1, y, cw + 2, rh);
+          g.fillStyle = '#fff'; for (let q = 0; q < 8; q++) for (const e of [y + hb * .2, y + rh - hb * .62]) g.fillRect(x + (q + .28) * cw / 8, e, cw / 8 * .44, hb * .42);
+          const im = new Image(), u = URL.createObjectURL(new Blob([L[i].data], { type: 'image/jpeg' })); im.src = u; await im.decode(); URL.revokeObjectURL(u);
+          const f = Math.min(iw / im.naturalWidth, ih / im.naturalHeight), w = im.naturalWidth * f, h = im.naturalHeight * f; g.drawImage(im, x + (cw - w) / 2, y + hb + (ih - h) / 2, w, h);
+          g.fillStyle = '#ffb45e'; g.font = `700 ${Math.round(hb * .2)}px Figtree, sans-serif`; g.fillText(String(i + 1), x + gap, y + hb * .9);
+        }
+        sheetBlob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); c.width = 0; if (!sheetBlob) throw 0;
+      } catch { sheetBlob = null; $('aM').textContent = 'La planche n’a pas pu être créée.'; b.disabled = false; return; }
+      b.disabled = false;
+    }
+    const r = await give(sheetBlob, `cel-planche-${day()}.jpg`); $('aM').textContent = r === 'ok' ? 'Planche prête à envoyer.' : r === 'geste' ? 'Planche prête, touche encore pour l’envoyer.' : r;
+  };
+  loadViews();
 
   // --- table lumineuse
   $('sWhite').onclick = () => { $('sTable').hidden = false; $('sTable').focus(); $('sTable').requestFullscreen?.().catch(() => {}); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch { } };

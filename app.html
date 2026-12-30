@@ -129,6 +129,7 @@ header button{width:auto;min-height:40px;font-size:14px;border-radius:99px}#proc
 <div id="pushBox"><label for="push">Exposition</label><select id="push"><option value="0">Normale</option><option value="1">Poussée +1</option><option value="2">Poussée +2</option></select></div></div>
 <p class="s" id="csrc"></p></div>
 </fieldset>
+<button id="shareR" style="margin-top:4px">Partager cette recette</button>
 <h2 id="mixH">À mélanger</h2>
 <ul id="mix"></ul>
 <p class="s onlyC" style="margin-top:12px">Prépare le kit comme sur sa notice, puis chauffe les flacons au bain-marie, un ou deux degrés au-dessus. Gants, lunettes et fenêtre ouverte.</p>
@@ -197,7 +198,7 @@ textarea{min-height:90px;display:block;margin-bottom:12px}
 #sView2{position:sticky;top:-2px;z-index:3;background:#fff;padding:10px 0 8px;margin:0 -2px}#sBox{border:2px solid var(--line);background:#e9e9e9;overflow:auto;line-height:0;text-align:center}
 #sOut{max-width:100%;max-height:40vh;width:auto;height:auto;display:inline-block}#sBox.zoom{height:46vh;text-align:left}#sBox.zoom #sOut{max-width:none;max-height:none;width:260%;cursor:crosshair}
 #sTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}#sTabs button{padding:4px 2px;font-size:14px;min-height:44px}#sTabs [aria-pressed=true]{background:var(--ink);color:#fff}
-.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}.looks button{font-size:15px;padding:6px 4px}.looks [aria-pressed=true]{background:var(--stop)}.pan{padding-top:8px}#sBA[aria-pressed=true]{background:var(--stop)}
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}.looks button{font-size:15px;padding:6px 4px}.looks [aria-pressed=true]{background:var(--stop)}.pan{padding-top:8px}#aG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#111;padding:8px;border-radius:14px;margin:12px 0 16px}#aG button{padding:0;border:3px solid transparent;border-radius:4px;aspect-ratio:3/2;min-height:0;overflow:hidden;background:#333}#aG [aria-pressed=true]{border-color:var(--stop)}#aG img{width:100%;height:100%;object-fit:cover;display:block}#sBA[aria-pressed=true]{background:var(--stop)}
 #sEdit input[type=range]{padding:0;border:0;accent-color:var(--ink)}#sFlip[aria-pressed=true]{background:var(--rinse)}
 #sLive{position:fixed;inset:0;z-index:15;background:#111;display:grid;grid-template-rows:minmax(0,1fr) auto}#sFrame{position:relative;overflow:hidden}#sVid{width:100%;height:100%;object-fit:cover;filter:grayscale(1) invert(1) contrast(1.5)}.col #sVid{filter:invert(1) contrast(1.4)}
 #sMask{position:absolute;left:50%;top:50%;width:min(90%,125vh);aspect-ratio:3/2;transform:translate(-50%,-50%);border:3px solid var(--dev);border-radius:4px;box-shadow:0 0 0 200vmax #111b}
@@ -221,9 +222,11 @@ textarea{min-height:90px;display:block;margin-bottom:12px}
 <div class="pan" id="p-exp" hidden><div class="g"><div><label for="xB">Bord</label><select id="xB"><option value="0">Sans</option><option value="blanc">Blanc</option><option value="film">Pellicule</option><option value="carte">Avec la recette</option></select></div>
 <div><label for="xR">Format</label><select id="xR"><option value="0">Comme la photo</option><option value="0.8">Portrait 4:5</option><option value="1">Carré 1:1</option><option value="0.5625">Story 9:16</option></select></div>
 <div><label for="xS">Taille</label><select id="xS"><option value="0">Maximum</option><option value="2160">Réseaux, 2160 px</option><option value="1200">Message, 1200 px</option></select></div><div><label for="xF">Fichier</label><select id="xF"><option value="jpeg">JPEG</option><option value="png">PNG, sans perte</option></select></div></div>
-<div id="xTxt" hidden><label for="xA">Titre</label><input id="xA" maxlength="50" style="margin-bottom:12px"><label for="xC">Recette</label><input id="xC" maxlength="70" style="margin-bottom:12px"></div></div>
+<div id="xTxt" hidden><label for="xA">Titre</label><input id="xA" maxlength="50" style="margin-bottom:12px"><label for="xC">Recette</label><input id="xC" maxlength="70" style="margin-bottom:12px"><label for="xQ">QR code</label><select id="xQ"><option value="1">Oui, il ouvre cette recette</option><option value="0">Non</option></select><p class="s" id="xW" style="margin:8px 0 14px"></p></div></div>
 <div class="g" style="margin-top:12px"><button id="sBA" aria-pressed="false">Voir sans retouche</button><button id="sZero">Remettre à zéro</button></div>
 <button class="k" id="sSave" style="min-height:60px;font-size:18px">Enregistrer la photo</button><p id="sMsg2" aria-hidden="true" style="font-weight:700;margin-top:12px"></p></div></div>
+<div id="album" hidden><h2>Planche-contact</h2><p class="s">Tes dernières photos enregistrées, gardées dans cet appareil. Touche celles à choisir, sinon Cel les prend toutes, 36 au plus.</p><div id="aG"></div>
+<label for="aT">Titre</label><input id="aT" maxlength="50" placeholder="Ex. Laval, décembre" style="margin-bottom:12px"><button class="k" id="aGo">Créer la planche</button><button id="aDel" style="margin-top:10px" disabled>Retirer la sélection</button><p id="aM" role="status" style="font-weight:700;margin-top:10px"></p></div>
 <h2>Bien photographier</h2><ol id="how"><li><span>Fais un écran blanc : ouvre cel sur un ordinateur ou une tablette et touche « Table lumineuse », luminosité à fond.</span></li><li><span>Tiens le négatif bien plat à 2 ou 3 cm devant l’écran, sinon ses pixels se verront.</span></li><li><span>Éteins la lumière de la pièce et place le téléphone bien en face. Sur iPhone, zoome en 2x plutôt que de trop t’approcher.</span></li><li><span>Si une écriture apparaît à l’envers, touche « Miroir ».</span></li></ol>
 <button id="sWhite" style="margin-top:14px">Table lumineuse</button><p class="s" style="margin-top:14px">Cel inverse en noir et blanc ou en couleur selon le mode choisi en haut. Tes photos restent dans ton appareil.</p>
 </div>
@@ -248,11 +251,18 @@ textarea{min-height:90px;display:block;margin-bottom:12px}
 nav{border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px max(10px,calc(50vw - 360px));background:#fff}
 nav{position:relative}nav i{position:absolute;z-index:0;top:7px;bottom:7px;left:0;border-radius:99px;background:var(--ink);transition:transform .45s cubic-bezier(.3,1.35,.5,1),width .3s}nav a{position:relative;z-index:1;transition:color .25s;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;min-height:46px;display:grid;place-items:center;border-radius:99px}nav [aria-current]{color:#fff}
 </style>
+<style>
+#rec{border:2px solid var(--line);border-radius:28px;padding:24px 20px;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 28px);color:var(--ink);background:#fff}#rec::backdrop{background:#111a}#rec[open]{animation:up .45s cubic-bezier(.2,.9,.25,1)}
+#rec h2{margin:0 0 8px;overflow-wrap:anywhere}#rec canvas{display:block;width:min(100%,230px);height:auto;margin:14px auto;image-rendering:pixelated}#rec button{margin-top:10px}#recL{list-style:none;margin:14px 0;padding:0}#recL li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid #ccc}#recL b{text-align:right}
+#log .bt{display:grid;gap:8px;align-content:start}
+</style>
+<dialog id="rec" aria-labelledby="recT"><p class="s" id="recK" style="margin:0"></p><h2 id="recT"></h2><ul id="recL"></ul><canvas id="recQ" hidden></canvas><p class="s" id="recM" role="status"></p><button class="k" id="recA"></button><button id="recC">Copier le lien</button><button id="recX">Fermer</button></dialog>
 <div id="wipe" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M52.5 17.2A25 25 0 1 0 52.5 46.8" fill="none" stroke="#111" stroke-width="11"/><path d="M32 18c5.500 7 9 11.500 9 16a9 9 0 0 1-18 0c0-4.500 3.500-9 9-16z" fill="#ff5436"/><circle cx="57" cy="32" r="4.500" fill="#111"/></svg></div>
 <nav aria-label="Écrans"><i aria-hidden="true"></i><a href="#prepa">Prépa</a><a href="#chrono">Chrono</a><a href="#scan">Scan</a><a href="#carnet">Carnet</a><a href="#sos">SOS</a></nav>
 
 <script defer src="three.min.js"></script>
 <script defer src="tank3d.js"></script>
+<script defer src="qr.js"></script>
 <script defer src="scan.js"></script>
 <script type="module">
 {
@@ -388,7 +398,7 @@ const setup=()=>{
  $('tip').textContent=(S.vol<load()[1]?`Attention, il faut au moins ${load()[1]} ml ici. `:'')+T[4];
  const deg=dg(S.temp);$('tv').textContent=deg;
  const L=lookup(),same=L&&L[0]===S.base,short=S.base>=30&&S.base<300?' Moins de 5 min : verse et vide vite, sinon le film sera marqué.':'';
- $('src').textContent=!S.base?'Pas de temps fiable trouvé pour ce duo. Regarde la notice du révélateur, puis saisis le temps ici.':(recipe()?'Ta recette.':same?(L[1]==='n'?'Temps tiré d’une notice de fabricant.':'Temps de la base Digitaltruth, à prendre comme point de départ.'):'Temps saisi par toi.')+short;
+ $('src').textContent=!S.base?'Pas de temps fiable trouvé pour ce duo. Regarde la notice du révélateur, puis saisis le temps ici.':(recipe()?'Ta recette.':same?(L[1]==='n'?'Temps tiré d’une notice de fabricant.':'Temps de la base Digitaltruth, à prendre comme point de départ.'):'Temps personnel, saisi ou reçu.')+short;
  $('src').classList.toggle('al',!S.base);$('ready').disabled=$('go').disabled=!ready();$('ready').textContent=ready()?'Aller au chrono':col()?'Ce kit est épuisé':'Il manque le temps de révélateur';
  const over=S.cn+load()[2]>kcap(),faible=S.kit==='cs41'&&S.cn+load()[2]>8*S.kl/1000;$('csrc').textContent=!ready()||over?`Ce kit s’arrête à ${kcap()} films. Prépares-en un neuf.`:`Révélateur : ${fmt(cdev())} à ${dg(S.ct)}, le même temps pour tous les films C-41, d’après la notice du kit.`+(S.kit==='kodak'?' Bains à usage unique.':'')+(faible?` CineStill conseille ${8*S.kl/1000} films de 36 poses pour un résultat régulier, au-delà le résultat devient moins sûr.`:'')+(S.cfilm==='Ilford XP2 Super'?' Il sortira en noir et blanc.':'')+' Pas pour les diapos E-6 ni les films cinéma ECN-2.';$('csrc').classList.toggle('al',!ready()||over);
  $('tnote').textContent=!S.base?'':S.temp>20?`Durée ajustée : ${fmt(devTime())}. C’est une estimation, 20 °C reste le plus sûr.`:`Durée : ${fmt(devTime())}.`;
@@ -401,10 +411,31 @@ const setup=()=>{
  const C=col()?[S.tank==='lomo'?'Cuve et spire bien sèches':'Noir total ou manchon prêt, spire bien sèche',`Révélateur à ${dg(S.ct)} au thermomètre`,'Cuve et flacons dans une bassine d’eau chaude',...(S.kit==='kodak'?[]:[`${S.cn} film${S.cn>1?'s':''} déjà passé${S.cn>1?'s':''} dans ce kit, le compte est juste`]),'Gants, lunettes, fenêtre ouverte','Téléphone en mode sonore, au sec']:[S.tank==='lomo'||!dev?'Cuve et spire bien sèches':'Noir total ou manchon prêt, spire bien sèche',...(dev?['Amorce testée dans le révélateur']:[]),'Amorce testée dans le fixateur',`Bains à ${deg}, vérifiés au thermomètre`,'Bains rangés dans l’ordre','Téléphone en mode sonore, au sec'];
  $('chk').innerHTML=C.map((t,k)=>`<li><label><input type="checkbox" id="k-${k}" ${S.chk.includes(k)?'checked':''}>${t}</label></li>`).join('');
  $('voice').setAttribute('aria-pressed',S.voice);
+ $('shareR').hidden=!code();
  for(const b of $('stars').children)b.setAttribute('aria-pressed',b.dataset.r===S.rate);
  const n3=S.tank==='pat3'?3:S.tank==='pat2'||S.tank==='jobo'?2:1;if(n3+S.tank!==k3){k3=n3+S.tank;D3?.kind(n3,S.tank==='lomo')}
  draw()};
-let sig='';const dev0=()=>col()||S.mode==='dev';
+let sig='';
+// --- recette dans un lien : tout tient dans l'adresse, aucun serveur
+// n~film~sensibilité~révélateur~dilution~secondes à 20 °C~température   ou   c~film~kit~température~poussée
+const HOME=window.claude?'https://kozmicartfactory.github.io/cel/app.html':location.origin+location.pathname;
+const code=()=>col()?(ready()?['c',S.cfilm==='autre'?S.name||'Film couleur':S.cfilm,S.kit,S.ct,S.push]:null):S.mode==='dev'&&S.base>=30?['n',film()?S.film:'*'+(recipe()?.nom||S.name||'Autre film'),film()?S.ei:0,S.devp,dilOf(),S.base,S.temp]:null;
+const pack=c=>c.map(x=>encodeURIComponent(String(x).replace(/~/g,'-'))).join('~'),linkOf=k=>HOME+'#r='+k;
+const unpack=t=>{try{const a=String(t).slice(0,600).split('~').map(decodeURIComponent),nb=(v,l,h)=>{v=Number(v);if(!(v>=l&&v<=h))throw 0;return v};
+ if(a[0]==='c'&&a.length===5){const k=Object.hasOwn(KITS,a[2])&&KITS[a[2]],t=nb(a[3],20,45),p=nb(a[4],0,2);if(!k||!k.t[t]||p%1)return null;const f=a[1].slice(0,60),known=CFL.some(([,l])=>l.includes(f));return{proc:'c41',nom:f+(p?' poussé +'+p:''),L:[['Procédé','Couleur, C-41'],['Kit',k.nom],['Révélateur',dg(t)],['Temps','selon ton kit']],set:{proc:'c41',cfilm:known?f:'autre',name:known?S.name:f,kit:a[2],ct:t,push:p}}}
+ if(a[0]==='n'&&a.length===7){const f=FILMS.find(x=>x.id===a[1]),own=a[1][0]==='*',d=DEVS.find(x=>x[0]===a[3]),ei=nb(a[2],0,12800),q=nb(a[4],0,200),b=Math.round(nb(a[5],30,3660)),t=nb(a[6],20,24);if(!f&&!own||!d||f&&!f.t[ei])return null;const n=f?f.nom:a[1].slice(1,61);
+  return{proc:'nb',nom:n+(ei?', '+ei+' ISO':''),L:[['Procédé','Noir et blanc'],['Révélateur',d[0]==='x'?'Autre (1+'+q+')':d[1]],['Temps à 20 °C',fmt(b)],['Bain à',dg(t)]],set:{proc:'nb',mode:'dev',film:f?f.id:'autre',name:f?S.name:n,ei:f?ei:S.ei,devp:d[0],dil:Math.round(q),base:b,temp:Math.round(t*2)/2}}}
+ }catch{}return null};
+const qrDraw=(cv,t,px)=>{const q=qrcode(0,'L');q.addData(t);q.make();const n=q.getModuleCount(),u=Math.max(3,Math.round(px/(n+8)));cv.width=cv.height=(n+8)*u;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#111';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+4)*u,(y+4)*u,u,u);return cv};
+let recDo=null;
+const sheet=(k,r,q)=>{$('recK').textContent=k;$('recT').textContent=r.nom;$('recL').innerHTML=r.L.map(([a,b])=>`<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('');$('recM').textContent='';$('recQ').hidden=$('recC').hidden=!q;if(q)try{qrDraw($('recQ'),q,690)}catch{$('recQ').hidden=true}if(!$('rec').open)$('rec').showModal()};
+const share=k=>{const r=unpack(k);if(!r)return;const u=linkOf(k),txt='Ma recette '+r.nom+' sur Cel';sheet('Fais scanner ce code, ou envoie le lien',r,u);const can=!!navigator.share&&!window.claude;$('recA').hidden=!can;$('recA').textContent='Envoyer le lien';recDo=()=>navigator.share({title:'cel',text:txt,url:u}).catch(()=>{});
+ $('recC').onclick=async()=>{try{await navigator.clipboard.writeText(u);$('recM').textContent='Lien copié.'}catch{$('recM').innerHTML='Copie-le ici : <span style="overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">'+esc(u)+'</span>'}}};
+const receive=k=>{const r=unpack(k);history.replaceState(null,'',location.pathname+location.search+'#'+(cur||(lockd()?'chrono':'prepa')));if(!r){sheet('Lien illisible',{nom:'Cette recette ne s’ouvre pas',L:[]},'');$('recA').hidden=true;return}
+ const no=lockd();sheet(no?'Un développement est en cours. Termine-le, puis rouvre le lien.':'On t’envoie une recette',r,'');if(!no)$('recM').textContent='Vérifie le temps sur la notice avant un film important.';$('recA').hidden=no;$('recA').textContent='Utiliser cette recette';
+ recDo=()=>{$('rec').close();const set=()=>{Object.assign(S,r.set);setProc(r.proc);open('prepa')};if(r.proc!==S.proc&&!moving)layers(r.proc,set);else set()}};
+$('recA').onclick=()=>recDo?.();$('recX').onclick=()=>$('rec').close();$('shareR').onclick=()=>{const c=code();if(c)share(pack(c))};
+const dev0=()=>col()||S.mode==='dev';
 const draw=()=>{
  const P=steps();if(S.i>P.length)S.i=P.length;
  const q=JSON.stringify([S.i,P.map(p=>p.n)]);
@@ -434,7 +465,7 @@ const TINT={prepa:'stop',chrono:'dev',scan:'rinse',carnet:'wet',sos:'fix'},calm=
 const show=v=>{for(const x of V)$('v-'+x).hidden=x!==v;[...document.querySelectorAll('#v-'+v+' .in>*,#v-'+v+' #sos>li')].forEach((e,k)=>e.style.setProperty('--n',Math.min(k,9)))};
 const pill=()=>{const a=document.querySelector('nav [aria-current]'),i=document.querySelector('nav i');if(a){i.style.width=a.offsetWidth+'px';i.style.transform=`translateX(${a.offsetLeft}px)`}};
 const wipe=(c,cls,mid)=>{const w=$('wipe');clearTimeout(tw);w.className='';if(calm.matches){mid();return}w.style.setProperty('--c',`var(--${c})`);void w.offsetWidth;w.className=cls;tw=setTimeout(mid,cls==='intro'?0:300)};
-const route=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:cur||(lockd()?'chrono':'prepa');for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');pill();if(v===cur)return;const first=!cur;cur=v;if(first)show(v);else wipe(TINT[v],'go',()=>show(cur))};
+const route=()=>{let k='';if(location.hash.startsWith('#r=')){k=location.hash.slice(3);receive(k)}const h=location.hash.slice(1),v=V.includes(h)?h:cur||(lockd()?'chrono':'prepa');for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');pill();if(v===cur)return;const first=!cur;cur=v;if(first)show(v);else wipe(TINT[v],'go',()=>show(cur))};
 const open=v=>{location.hash=v};
 addEventListener('resize',pill);document.fonts?.ready.then(pill);
 addEventListener('hashchange',route);
@@ -496,10 +527,10 @@ $('dOpen').onchange=e=>{if(col()){S.cn=0;keep();setup();putB({kit:e.target.value
 $('keepR').onclick=async()=>{const nom=S.name.trim();if(!nom){$('rmsg').textContent='Donne d’abord un nom au film.';return}if(S.base<30){$('rmsg').textContent='Saisis d’abord le temps.';return}if(!db){$('rmsg').textContent='Carnet indisponible, recette non gardée.';return}
  const id='r'+Date.now();try{await db.doc('recettes/'+id).set({nom,base:S.base,devp:S.devp,dil:dilOf()});$('rmsg').textContent='Recette gardée dans la liste des pellicules.'}catch{$('rmsg').textContent='Échec, réessaie.'}};
 $('save').onclick=async()=>{if(!db){tell('Carnet indisponible ici. Ouvre la page connecté à ton compte.');return}const b=$('save'),at=Date.now(),dev=dev0(),C=col();b.disabled=true;
- try{await db.doc('journal/j'+at).set({at,jour:today(),film:dev?filmName():'Refixage',temps:C?S.done&&S.tt||cdev():dev?devTime():S.fix,temp:C?S.ct:S.temp,proc:S.proc,mode:dev?'dev':S.mode,vol:S.vol,cuve:tank()[1],avis:S.rate,note:S.memo.trim()});
+ try{await db.doc('journal/j'+at).set({at,jour:today(),film:dev?filmName():'Refixage',temps:C?S.done&&S.tt||cdev():dev?devTime():S.fix,temp:C?S.ct:S.temp,proc:S.proc,mode:dev?'dev':S.mode,vol:S.vol,cuve:tank()[1],avis:S.rate,note:S.memo.trim(),...(code()?{r:pack(code())}:{})});
  S.memo=S.rate='';$('memo').value='';keep();setup();tell('Enregistré.');if(B&&!C)await putB({n:(B.n||0)+load()[2],ml:(B.ml||0)+(dev?S.vol/(dilOf()+1):0)})}catch{tell('Échec. Ta note est toujours là, réessaie.')}b.disabled=false};
-$('log').onclick=e=>{const b=e.target.closest('button');if(b)twice(b,'Confirmer ?',async()=>{try{await db.doc('journal/'+b.dataset.id).delete()}catch{tell('Suppression impossible.')}})};
-const list=q=>{$('log').innerHTML=q.docs.map(d=>{const x=d.data();return`<li><div><h3>${esc(x.film)}${x.avis?' · '+esc(x.avis):''}</h3><span class="s">${esc(day(x.jour||today()).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}, ${x.proc==='c41'?'couleur, ':''}${x.mode==='dev'?'révélé':'fixé'} ${esc(fmt(+x.temps||0))} à ${esc(x.temp)} °C, ${esc(x.cuve)}, ${esc(x.vol)} ml</span></div><button data-id="${esc(d.id)}">Effacer</button>${x.note?`<p>${esc(x.note)}</p>`:''}</li>`}).join('')};
+$('log').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.r){share(b.dataset.r);return}if(b)twice(b,'Confirmer ?',async()=>{try{await db.doc('journal/'+b.dataset.id).delete()}catch{tell('Suppression impossible.')}})};
+const list=q=>{$('log').innerHTML=q.docs.map(d=>{const x=d.data();return`<li><div><h3>${esc(x.film)}${x.avis?' · '+esc(x.avis):''}</h3><span class="s">${esc(day(x.jour||today()).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}, ${x.proc==='c41'?'couleur, ':''}${x.mode==='dev'?'révélé':'fixé'} ${esc(fmt(+x.temps||0))} à ${esc(x.temp)} °C, ${esc(x.cuve)}, ${esc(x.vol)} ml</span></div><div class="bt">${x.r?`<button data-r="${esc(x.r)}">Partager</button>`:''}<button data-id="${esc(d.id)}">Effacer</button></div>${x.note?`<p>${esc(x.note)}</p>`:''}</li>`}).join('')};
 const localDb=()=>{const K='cuvee-carnet';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')}catch{}
  const subs=[],snap=k=>({id:k.split('/')[1],exists:k in m,data:()=>m[k],metadata:{fromCache:false}});
  const put=()=>{localStorage.setItem(K,JSON.stringify(m));subs.forEach(f=>f())};
@@ -518,7 +549,7 @@ const connect=async()=>{const slow=setTimeout(()=>tell('Le carnet met du temps �
 const leave=()=>{const b=$('boot');if(!b)return;const seen=()=>{if(!$('pick'))document.body.classList.remove('wait');else for(const r of document.querySelectorAll('.roll>div'))r.style.animationPlayState='running'};
  setTimeout(()=>{if(calm.matches){b.remove();seen();return}b.classList.add('out');setTimeout(seen,260);setTimeout(()=>b.remove(),850)},Math.max(0,1350-(performance.now()-window.bootAt)))};
 const boot=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}if(d&&d.film)Object.assign(S,d);if(film()&&!isos().includes(+S.ei))S.ei=isos()[0];if(lockd()||d?.film||!['','#prepa'].includes(location.hash))$('pick').remove();else $('pick').hidden=false;setup();sosDraw();bottles();route();connect();leave()};
-window.celInfo=()=>({film:filmName(),bain:col()?kit().nom.split(' ou ')[0]:S.mode==='refix'?'':(S.devp==='x'?'':(DEVS.find(d=>d[0]===S.devp)||DEVS[0])[1].split(' ou ')[0].split(' (')[0]),temps:dev0()?fmt(devTime()):'',temp:dg(col()?S.ct:S.temp)});
+window.celQr=qrDraw;window.celInfo=()=>({lien:code()?linkOf(pack(code())):'',film:filmName(),bain:col()?kit().nom.split(' ou ')[0]:S.mode==='refix'?'':(S.devp==='x'?'':(DEVS.find(d=>d[0]===S.devp)||DEVS[0])[1].split(' ou ')[0].split(' (')[0]),temps:dev0()?fmt(devTime()):'',temp:dg(col()?S.ct:S.temp)});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 if(!window.claude&&location.protocol==='https:')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
